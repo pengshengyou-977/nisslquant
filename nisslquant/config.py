@@ -12,8 +12,8 @@ from typing import Dict, Any
 
 APP_NAME = "NisslQuant"
 APP_NAME_CN = "尼氏深染面积定量分析系统"
-VERSION = "1.0.0"
-BUILD_DATE = "2026-11-12"
+VERSION = "1.2.0"
+BUILD_DATE = "2026-12-13"
 AUTHOR = "ClawsGO Science Agent"
 
 
@@ -60,6 +60,9 @@ class Params:
     qc_bimodality_min: float = 0.555   # 双峰系数下限
     qc_sat_frac_max: float = 0.05      # 饱和像素比例上限
     qc_artifact_frac_max: float = 0.60 # 伪影剔除比例上限
+
+    # ---- 界面 ----
+    language: str = "zh_CN"            # zh_CN / zh_TW / en / fr / ru / ja / ko
 
     # ---- 输出 ----
     save_overlay: bool = True

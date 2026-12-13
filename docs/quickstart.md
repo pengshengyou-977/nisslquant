@@ -8,6 +8,11 @@ pip install -r requirements.txt
 
 或直接下载 Releases 中的 `NisslQuant.exe`（Windows 10/11，免安装）。
 
+## 界面语言
+
+支持简体中文、繁體中文、English、Français、Русский、日本語、한국어。
+在「设置 → 语言」或「参数」页的「界面语言」下拉框切换，立即生效并记住选择。
+
 ## 2. 一张图的完整流程
 
 | 步骤 | 操作 | 说明 |

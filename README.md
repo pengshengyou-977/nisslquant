@@ -43,6 +43,12 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
    连通域面积、贴边比例、过饱和比例、长宽比/实心度四条规则剔除伪影；
    对象级 bootstrap 给出 95% 置信区间；参考对比度、双峰系数等五项指标输出质控分级。
 
+## 界面语言
+
+界面支持 **简体中文、繁體中文、English、Français、Русский、日本語、한국어** 七种语言。
+在「设置 → 语言」菜单或右侧「参数」页的「界面语言」下拉框中切换，立即生效；
+选择会保存到用户目录的 `.nisslquant_params.json`，下次启动自动恢复。
+
 ## 安装
 
 需要 Python 3.10+。
@@ -53,7 +59,7 @@ cd nisslquant
 pip install -r requirements.txt
 ```
 
-不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.1.0_win64.zip)（73 MB，解压即用，免安装）。
+不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.2.0_win64.zip)（76 MB，解压即用，免安装）。
 
 ## 快速开始
 

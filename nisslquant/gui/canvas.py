@@ -10,6 +10,7 @@ import tkinter as tk
 from PIL import Image, ImageTk
 
 from ..config import COLOR_ROI, COLOR_LIGHT, COLOR_DARK, COLOR_MASK, COLOR_FOCAL
+from ..i18n import tr, ui_family
 
 
 class ImageView(tk.Frame):
@@ -137,7 +138,7 @@ class ImageView(tk.Frame):
         if self.rgb is None:
             self.canvas.create_text(self.canvas.winfo_width() // 2,
                                     self.canvas.winfo_height() // 2,
-                                    text="请打开尼氏染色图像", fill="#888", font=("Microsoft YaHei", 16))
+                                    text=tr("canvas.open_hint"), fill="#888", font=(ui_family(), 16))
             return
         img = self._compose_crop()
         self._photo = ImageTk.PhotoImage(img)
