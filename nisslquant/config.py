@@ -12,7 +12,7 @@ from typing import Dict, Any
 
 APP_NAME = "NisslQuant"
 APP_NAME_CN = "尼氏深染面积定量分析系统"
-VERSION = "1.3.0"
+VERSION = "1.4.0"
 BUILD_DATE = "2026-12-15"
 AUTHOR = "ClawsGO Science Agent"
 

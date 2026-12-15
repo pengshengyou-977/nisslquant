@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.0] - 2026-12-15
+
+### 新增
+
+- **编程接口**：`nisslquant.api.quantify()` 与 `quantify_job()`，返回 JSON 可序列化的完整结果
+- **无界面 job 模式**：`NisslQuant.exe --job job.json --out result.json`
+- **本地 HTTP API**：`NisslQuant.exe --serve --port 8765`，`POST /quantify`、`GET /health`
+- **QuPath 一键脚本** `qupath/NisslQuant_quantify.groovy`：读取选中 ROI 与参考点，调用 NisslQuant，把 DAF、CI、阈值与敏感性写回 measurements
+
+
 ## [1.3.0] - 2026-12-15
 
 ### 新增

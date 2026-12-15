@@ -25,7 +25,7 @@ def _dpi_aware() -> None:
 
 def main() -> int:
     _dpi_aware()
-    if "--cli" in sys.argv:
+    if any(a in sys.argv for a in ("--cli", "--job", "--serve")):
         from nisslquant.cli import run_cli
         return run_cli(sys.argv[1:])
 

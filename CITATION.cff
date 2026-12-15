@@ -5,7 +5,7 @@ abstract: "A Python tool that quantifies the dark-stained area fraction in Nissl
 type: software
 license: MIT
 repository-code: "https://github.com/pengshengyou-977/nisslquant"
-version: "1.3.0"
+version: "1.4.0"
 date-released: "2026-12-15"
 authors:
   - family-names: Peng
