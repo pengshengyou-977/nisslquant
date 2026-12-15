@@ -13,6 +13,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from ..config import APP_NAME, APP_NAME_CN, VERSION, Params, IMAGE_EXTS
+from ..geojson import export_annotation, import_annotation
 from ..i18n import LANGUAGES, current_language, set_language, tr, ui_family
 from ..imageio import list_images, read_image, save_mask_png, save_overlay, format_caption
 from ..pipeline import AnalysisResult, analyze
@@ -108,6 +109,9 @@ class App(tk.Tk):
         fm.add_command(label=tr("menu.file.save_project"), command=self.save_project, accelerator="Ctrl+S")
         fm.add_command(label=tr("menu.file.save_as"), command=lambda: self.save_project(True))
         fm.add_separator()
+        fm.add_command(label=tr("menu.file.import_geojson"), command=self.import_geojson)
+        fm.add_command(label=tr("menu.file.export_geojson"), command=self.export_geojson)
+        fm.add_separator()
         fm.add_command(label=tr("menu.file.export_csv"), command=self.export_csv)
         fm.add_command(label=tr("menu.file.export_objects"), command=self.export_objects)
         fm.add_command(label=tr("menu.file.export_html"), command=self.export_html)
@@ -157,6 +161,11 @@ class App(tk.Tk):
         ttk.Button(bar, text=tr("tb.prev"), command=self.prev_image).pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.next"), command=self.next_image).pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.save_next"), command=self.save_and_next).pack(side="left", padx=3)
+        self.btn_peek = ttk.Button(bar, text=tr("tb.peek"))
+        self.btn_peek.pack(side="right", padx=(6, 2))
+        self.btn_peek.bind("<ButtonPress-1>", lambda e: self.view.set_peek(True))
+        self.btn_peek.bind("<ButtonRelease-1>", lambda e: self.view.set_peek(False))
+        self.btn_peek.bind("<Leave>", lambda e: self.view.set_peek(False))
         self.progress = ttk.Progressbar(bar, mode="indeterminate", length=120)
         self.progress.pack(side="right", padx=6)
 
@@ -667,6 +676,60 @@ class App(tk.Tk):
         idx = self.tree.index(sel[0])
         if 0 <= idx < len(self.session.entries) and idx != self.index:
             self.load_index(idx)
+
+    # ------------------------------------------------------------------
+    # GeoJSON 互操作（QuPath）
+    # ------------------------------------------------------------------
+    def import_geojson(self) -> None:
+        if self.current_image is None:
+            messagebox.showinfo(tr("dlg.tip"), tr("dlg.need_image"))
+            return
+        path = filedialog.askopenfilename(
+            title=tr("dlg.import_geojson"),
+            filetypes=[(tr("dlg.geojson_filter"), "*.geojson *.json"), (tr("dlg.all_files"), "*.*")])
+        if not path:
+            return
+        try:
+            poly, light, dark, _img, _code = import_annotation(path)
+        except Exception as ex:
+            messagebox.showerror(tr("dlg.open_failed"), str(ex))
+            return
+        if len(poly) < 3:
+            messagebox.showwarning(tr("dlg.warn"), tr("dlg.no_polygon"))
+            return
+        self.view.polygon = [tuple(p) for p in poly]
+        self.view.light_pts = [tuple(p) for p in light]
+        self.view.dark_pts = [tuple(p) for p in dark]
+        self.view.closed = True
+        self.view.set_overlays()
+        self._annotation_changed()
+        self.set_status(tr("status.geojson_imported", p=os.path.basename(path)))
+
+    def export_geojson(self) -> None:
+        if len(self.view.polygon) < 3:
+            messagebox.showinfo(tr("dlg.tip"), tr("dlg.no_roi_to_export"))
+            return
+        code = ""
+        if self.session.entries:
+            code = self.session.entries[self.index].code
+        default = (code or "annotation") + ".geojson"
+        path = filedialog.asksaveasfilename(
+            title=tr("dlg.export_geojson"), defaultextension=".geojson",
+            initialfile=default,
+            filetypes=[(tr("dlg.geojson_filter"), "*.geojson"), (tr("dlg.all_files"), "*.*")])
+        if not path:
+            return
+        meas = {}
+        if self.current_result is not None:
+            m = self.current_result.metrics
+            meas = {"daf_pct": float(m.daf_pct), "ci_low": float(m.ci_low),
+                    "ci_high": float(m.ci_high), "tau_int": float(self.current_result.tau_int),
+                    "tau_u": float(self.current_result.tau_u),
+                    "daf_tau_low": float(m.daf_tau_low), "daf_tau_mid": float(m.daf_tau_mid),
+                    "daf_tau_high": float(m.daf_tau_high)}
+        export_annotation(path, self.current_path or "", self.view.polygon,
+                          self.view.light_pts, self.view.dark_pts, code=code, measurements=meas)
+        self.set_status(tr("status.geojson_exported", p=os.path.basename(path)))
 
     # ------------------------------------------------------------------
     # 导出

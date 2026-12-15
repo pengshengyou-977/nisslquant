@@ -49,6 +49,17 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
 在「设置 → 语言」菜单或右侧「参数」页的「界面语言」下拉框中切换，立即生效；
 选择会保存到用户目录的 `.nisslquant_params.json`，下次启动自动恢复。
 
+## QuPath 互操作
+
+QuPath 负责全切片浏览与标注，NisslQuant 负责参考区校准、阈值敏感性与不确定度：
+
+1. 在 QuPath 中画一个分类为 `ROI` 的多边形，以及分类为 `Light reference` / `Dark reference` 的点；
+2. 运行 `qupath/export_annotations.groovy` 导出 GeoJSON；
+3. 在 NisslQuant 中打开同一张图像，`文件 → 导入标注 GeoJSON…`，然后计算；
+4. `文件 → 导出标注 GeoJSON…` 会把 DAF、95%CI、阈值与敏感性写回，供 QuPath 读取。
+
+详见 `qupath/README_QuPath模块.md`。NisslQuant 不采用 QuPath 默认 Otsu，原因见 `12_QuPath验证/` 的同法验证报告。
+
 ## 安装
 
 需要 Python 3.10+。

@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.3.0] - 2026-12-15
+
+### 新增
+
+- **按住对比按钮**：定量完成后，按住工具栏「按住看原图」，临时隐藏深染/局灶掩膜，只显示原图与 ROI；松开恢复叠加图
+- **GeoJSON 互操作**：`文件 → 导入标注 GeoJSON…` / `导出标注 GeoJSON…`，与 QuPath 的 GeoJSON 坐标与分类兼容
+- 导出 GeoJSON 时携带 `daf_pct`、`ci_low`、`ci_high`、`tau_int`、`tau_u`、`daf_tau_low/mid/high` 等测量值
+- `qupath/` 目录：QuPath 导出脚本 `export_annotations.groovy` 与互操作说明
+
+### 说明
+
+QuPath 负责全切片浏览与标注，NisslQuant 负责参考区校准、阈值敏感性、逐图不确定度与尼氏专用质控。
+NisslQuant 不采用 QuPath 默认 Otsu；同法验证见 `12_QuPath验证/`。
+
+
 ## [1.2.0] - 2026-12-13
 
 ### 新增

@@ -42,6 +42,7 @@ class ImageView(tk.Frame):
         self.preview_point: Optional[Tuple[float, float]] = None
         self.mode = "roi"
         self.closed = False
+        self.peek = False          # 按住对比：只显示原图 + ROI，不显示深染掩膜
 
         self.on_change = on_change
         self._drag = None
@@ -86,6 +87,13 @@ class ImageView(tk.Frame):
         self.mask_dark = dark
         self.mask_focal = focal
         self.mask_roi = roi
+        self.redraw()
+
+    def set_peek(self, on: bool) -> None:
+        """按住对比：临时隐藏深染/局灶掩膜，只保留原图与 ROI。"""
+        if self.peek == on:
+            return
+        self.peek = bool(on)
         self.redraw()
 
     def fit(self) -> None:
@@ -170,8 +178,9 @@ class ImageView(tk.Frame):
             return Image.alpha_composite(img, Image.fromarray(arr, "RGBA"))
 
         img = blend(self.mask_roi, COLOR_ROI, 40)
-        img = blend(self.mask_dark, COLOR_MASK, 110)
-        img = blend(self.mask_focal, COLOR_FOCAL, 90)
+        if not self.peek:
+            img = blend(self.mask_dark, COLOR_MASK, 110)
+            img = blend(self.mask_focal, COLOR_FOCAL, 90)
         out_w = max(1, int(round((x1 - x0) * self.scale)))
         out_h = max(1, int(round((y1 - y0) * self.scale)))
         img = img.convert("RGB").resize((out_w, out_h), Image.BILINEAR)

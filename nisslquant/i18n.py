@@ -69,7 +69,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① 勾画 ROI", "tb.light": "② 浅染参考", "tb.dark": "③ 深染参考",
         "tb.pan": "浏览/平移", "tb.close": "闭合轮廓", "tb.compute": "计算",
-        "tb.prev": "◀ 上一张", "tb.next": "下一张 ▶", "tb.save_next": "保存并下一张",
+        "tb.prev": "◀ 上一张", "tb.next": "下一张 ▶", "tb.save_next": "保存并下一张", "tb.peek": "按住看原图",
 
         "tab.params": "参数", "tab.results": "结果", "tab.qc": "质控", "tab.list": "清单",
         "param.scale": "比例尺（µm/px）", "param.alpha": "错误率 α",
@@ -179,7 +179,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① 描繪 ROI", "tb.light": "② 淺染參考", "tb.dark": "③ 深染參考",
         "tb.pan": "瀏覽/平移", "tb.close": "閉合輪廓", "tb.compute": "計算",
-        "tb.prev": "◀ 上一張", "tb.next": "下一張 ▶", "tb.save_next": "儲存並下一張",
+        "tb.prev": "◀ 上一張", "tb.next": "下一張 ▶", "tb.save_next": "儲存並下一張", "tb.peek": "按住看原圖",
 
         "tab.params": "參數", "tab.results": "結果", "tab.qc": "品管", "tab.list": "清單",
         "param.scale": "比例尺（µm/px）", "param.alpha": "錯誤率 α",
@@ -289,7 +289,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① Draw ROI", "tb.light": "② Light Reference", "tb.dark": "③ Dark Reference",
         "tb.pan": "Browse/Pan", "tb.close": "Close Contour", "tb.compute": "Compute",
-        "tb.prev": "◀ Previous", "tb.next": "Next ▶", "tb.save_next": "Save & Next",
+        "tb.prev": "◀ Previous", "tb.next": "Next ▶", "tb.save_next": "Save & Next", "tb.peek": "Hold to Compare",
 
         "tab.params": "Parameters", "tab.results": "Results", "tab.qc": "QC", "tab.list": "List",
         "param.scale": "Scale (µm/px)", "param.alpha": "Error rate α",
@@ -402,7 +402,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① Tracer la ROI", "tb.light": "② Référence claire", "tb.dark": "③ Référence sombre",
         "tb.pan": "Parcourir/Déplacer", "tb.close": "Fermer le contour", "tb.compute": "Calculer",
-        "tb.prev": "◀ Précédent", "tb.next": "Suivant ▶", "tb.save_next": "Enregistrer et suivant",
+        "tb.prev": "◀ Précédent", "tb.next": "Suivant ▶", "tb.save_next": "Enregistrer et suivant", "tb.peek": "Maintenir pour comparer",
 
         "tab.params": "Paramètres", "tab.results": "Résultats", "tab.qc": "CQ", "tab.list": "Liste",
         "param.scale": "Échelle (µm/px)", "param.alpha": "Taux d'erreur α",
@@ -514,7 +514,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① Обвести ROI", "tb.light": "② Светлый эталон", "tb.dark": "③ Тёмный эталон",
         "tb.pan": "Просмотр/панорама", "tb.close": "Замкнуть контур", "tb.compute": "Рассчитать",
-        "tb.prev": "◀ Назад", "tb.next": "Вперёд ▶", "tb.save_next": "Сохранить и далее",
+        "tb.prev": "◀ Назад", "tb.next": "Вперёд ▶", "tb.save_next": "Сохранить и далее", "tb.peek": "Удерживать: оригинал",
 
         "tab.params": "Параметры", "tab.results": "Результаты", "tab.qc": "Контроль", "tab.list": "Список",
         "param.scale": "Масштаб (µm/px)", "param.alpha": "Доля ошибки α",
@@ -626,7 +626,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① ROIを描く", "tb.light": "② 淡染基準", "tb.dark": "③ 濃染基準",
         "tb.pan": "閲覧/移動", "tb.close": "輪郭を閉じる", "tb.compute": "計算",
-        "tb.prev": "◀ 前へ", "tb.next": "次へ ▶", "tb.save_next": "保存して次へ",
+        "tb.prev": "◀ 前へ", "tb.next": "次へ ▶", "tb.save_next": "保存して次へ", "tb.peek": "押して原画像",
 
         "tab.params": "パラメータ", "tab.results": "結果", "tab.qc": "品質管理", "tab.list": "一覧",
         "param.scale": "縮尺（µm/px）", "param.alpha": "誤差率 α",
@@ -737,7 +737,7 @@ T: Dict[str, Dict[str, str]] = {
 
         "tb.roi": "① ROI 그리기", "tb.light": "② 연한 기준", "tb.dark": "③ 진한 기준",
         "tb.pan": "탐색/이동", "tb.close": "윤곽 닫기", "tb.compute": "계산",
-        "tb.prev": "◀ 이전", "tb.next": "다음 ▶", "tb.save_next": "저장 후 다음",
+        "tb.prev": "◀ 이전", "tb.next": "다음 ▶", "tb.save_next": "저장 후 다음", "tb.peek": "눌러서 원본",
 
         "tab.params": "매개변수", "tab.results": "결과", "tab.qc": "품질 관리", "tab.list": "목록",
         "param.scale": "축척(µm/px)", "param.alpha": "오류율 α",
@@ -831,3 +831,89 @@ T: Dict[str, Dict[str, str]] = {
                          "이는 표본오차만 반영하며 염색이나 절편의 불확실성은 포함하지 않습니다."),
     },
 }
+
+
+# ---------------------------------------------------------------------------
+# v1.3 追加：GeoJSON 互操作
+# ---------------------------------------------------------------------------
+_EXTRA = {
+    "zh_CN": {
+        "menu.file.import_geojson": "导入标注 GeoJSON…",
+        "menu.file.export_geojson": "导出标注 GeoJSON…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "导入标注",
+        "dlg.export_geojson": "导出标注",
+        "dlg.no_polygon": "未找到 ROI 多边形",
+        "dlg.no_roi_to_export": "当前没有可导出的 ROI",
+        "status.geojson_imported": "已导入标注：{p}",
+        "status.geojson_exported": "已导出标注：{p}",
+    },
+    "zh_TW": {
+        "menu.file.import_geojson": "匯入標註 GeoJSON…",
+        "menu.file.export_geojson": "匯出標註 GeoJSON…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "匯入標註",
+        "dlg.export_geojson": "匯出標註",
+        "dlg.no_polygon": "未找到 ROI 多邊形",
+        "dlg.no_roi_to_export": "目前沒有可匯出的 ROI",
+        "status.geojson_imported": "已匯入標註：{p}",
+        "status.geojson_exported": "已匯出標註：{p}",
+    },
+    "en": {
+        "menu.file.import_geojson": "Import Annotations (GeoJSON)…",
+        "menu.file.export_geojson": "Export Annotations (GeoJSON)…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "Import annotations",
+        "dlg.export_geojson": "Export annotations",
+        "dlg.no_polygon": "No ROI polygon found",
+        "dlg.no_roi_to_export": "No ROI to export",
+        "status.geojson_imported": "Annotations imported: {p}",
+        "status.geojson_exported": "Annotations exported: {p}",
+    },
+    "fr": {
+        "menu.file.import_geojson": "Importer des annotations (GeoJSON)…",
+        "menu.file.export_geojson": "Exporter les annotations (GeoJSON)…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "Importer des annotations",
+        "dlg.export_geojson": "Exporter les annotations",
+        "dlg.no_polygon": "Aucun polygone ROI trouvé",
+        "dlg.no_roi_to_export": "Aucun ROI à exporter",
+        "status.geojson_imported": "Annotations importées : {p}",
+        "status.geojson_exported": "Annotations exportées : {p}",
+    },
+    "ru": {
+        "menu.file.import_geojson": "Импорт разметки GeoJSON…",
+        "menu.file.export_geojson": "Экспорт разметки GeoJSON…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "Импорт разметки",
+        "dlg.export_geojson": "Экспорт разметки",
+        "dlg.no_polygon": "Многоугольник ROI не найден",
+        "dlg.no_roi_to_export": "Нет ROI для экспорта",
+        "status.geojson_imported": "Разметка импортирована: {p}",
+        "status.geojson_exported": "Разметка экспортирована: {p}",
+    },
+    "ja": {
+        "menu.file.import_geojson": "注釈を読み込む（GeoJSON）…",
+        "menu.file.export_geojson": "注釈を書き出す（GeoJSON）…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "注釈の読み込み",
+        "dlg.export_geojson": "注釈の書き出し",
+        "dlg.no_polygon": "ROI ポリゴンが見つかりません",
+        "dlg.no_roi_to_export": "書き出す ROI がありません",
+        "status.geojson_imported": "注釈を読み込みました：{p}",
+        "status.geojson_exported": "注釈を書き出しました：{p}",
+    },
+    "ko": {
+        "menu.file.import_geojson": "주석 가져오기(GeoJSON)…",
+        "menu.file.export_geojson": "주석 내보내기(GeoJSON)…",
+        "dlg.geojson_filter": "GeoJSON",
+        "dlg.import_geojson": "주석 가져오기",
+        "dlg.export_geojson": "주석 내보내기",
+        "dlg.no_polygon": "ROI 다각형을 찾을 수 없습니다",
+        "dlg.no_roi_to_export": "내보낼 ROI가 없습니다",
+        "status.geojson_imported": "주석을 가져왔습니다: {p}",
+        "status.geojson_exported": "주석을 내보냈습니다: {p}",
+    },
+}
+for _lang, _kv in _EXTRA.items():
+    T.setdefault(_lang, {}).update(_kv)
