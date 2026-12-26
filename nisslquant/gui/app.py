@@ -391,7 +391,7 @@ class App(tk.Tk):
         # --- 结果页 ---
         rf = ttk.Frame(nb, padding=10)
         nb.add(rf, text=tr("tab.results"))
-        self.result_text = tk.Text(rf, height=16, font=("Consolas", 9), wrap="none",
+        self.result_text = tk.Text(rf, height=16, font=("Consolas", 9), wrap="word",
                                    bg="#FFFFFF", relief="flat", padx=8, pady=8)
         self.result_text.pack(fill="both", expand=True)
 
