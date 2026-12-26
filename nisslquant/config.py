@@ -12,8 +12,8 @@ from typing import Dict, Any
 
 APP_NAME = "NisslQuant"
 APP_NAME_CN = "尼氏深染面积定量分析系统"
-VERSION = "1.4.0"
-BUILD_DATE = "2026-12-15"
+VERSION = "1.10.1"
+BUILD_DATE = "2026-12-26"
 AUTHOR = "ClawsGO Science Agent"
 
 
@@ -45,6 +45,14 @@ class Params:
     alpha_sensitivity: tuple = (0.005, 0.01, 0.02)
 
     # ---- 伪影剔除 ----
+    auto_reject: bool = True           # 是否按规则自动剔除伪影
+    reject_small: bool = True          # 按面积剔除
+    reject_border: bool = True         # 按贴边剔除
+    reject_sat: bool = True            # 按过饱和剔除
+    reject_shape: bool = True          # 按狭长剔除
+    reject_sat_frac: float = 0.50      # 过饱和像素占斑块比例上限
+    reject_aspect: float = 8.0         # 长宽比上限
+    reject_solidity: float = 0.50      # 实心度下限
     min_area_um2: float = 12.0         # 连通域面积下限
     border_frac_max: float = 0.60      # 贴边像素占比上限
     border_area_um2: float = 200.0     # 仅对大于此面积的连通域执行贴边规则
@@ -60,6 +68,10 @@ class Params:
     qc_bimodality_min: float = 0.555   # 双峰系数下限
     qc_sat_frac_max: float = 0.05      # 饱和像素比例上限
     qc_artifact_frac_max: float = 0.60 # 伪影剔除比例上限
+
+    # ---- 输出 ----
+    output_dir: str = ""               # 逐张保存目录；空则在首次保存时询问
+    save_annotations: bool = True      # 每张保存 ROI/参考点/参数 JSON
 
     # ---- 界面 ----
     language: str = "zh_CN"            # zh_CN / zh_TW / en / fr / ru / ja / ko

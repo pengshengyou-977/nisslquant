@@ -2,6 +2,7 @@
 """主窗口与工作流（支持 7 种界面语言）。"""
 from __future__ import annotations
 
+import json
 import os
 import queue
 import threading
@@ -13,7 +14,9 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, ttk
 
 from ..config import APP_NAME, APP_NAME_CN, VERSION, Params, IMAGE_EXTS
+from ..api import result_to_dict
 from ..geojson import export_annotation, import_annotation
+from ..autoroi import suggest_roi as make_suggestion
 from ..i18n import LANGUAGES, current_language, set_language, tr, ui_family
 from ..imageio import list_images, read_image, save_mask_png, save_overlay, format_caption
 from ..pipeline import AnalysisResult, analyze
@@ -24,6 +27,54 @@ from .canvas import ImageView
 
 def font(size: int = 9, bold: bool = False):
     return (ui_family(), size, "bold") if bold else (ui_family(), size)
+
+
+class ToolTip:
+    """轻量悬浮提示。"""
+
+    def __init__(self, widget, text, delay=450):
+        self.widget = widget
+        self.text = text
+        self.delay = delay
+        self.tip = None
+        self.job = None
+        widget.bind("<Enter>", self._schedule, add="+")
+        widget.bind("<Leave>", self._hide, add="+")
+        widget.bind("<ButtonPress>", self._hide, add="+")
+
+    def _schedule(self, _ev=None):
+        self._cancel()
+        self.job = self.widget.after(self.delay, self._show)
+
+    def _cancel(self):
+        if self.job:
+            try:
+                self.widget.after_cancel(self.job)
+            except Exception:
+                pass
+            self.job = None
+
+    def _show(self):
+        if self.tip or not self.text:
+            return
+        x = self.widget.winfo_rootx() + 18
+        y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
+        self.tip = tk.Toplevel(self.widget)
+        self.tip.wm_overrideredirect(True)
+        self.tip.wm_geometry(f"+{x}+{y}")
+        lbl = tk.Label(self.tip, text=self.text, justify="left", wraplength=340,
+                       background="#FFFFE0", relief="solid", borderwidth=1,
+                       font=font(9), padx=8, pady=6)
+        lbl.pack()
+
+    def _hide(self, _ev=None):
+        self._cancel()
+        if self.tip:
+            try:
+                self.tip.destroy()
+            except Exception:
+                pass
+            self.tip = None
 
 
 class App(tk.Tk):
@@ -112,6 +163,8 @@ class App(tk.Tk):
         fm.add_command(label=tr("menu.file.import_geojson"), command=self.import_geojson)
         fm.add_command(label=tr("menu.file.export_geojson"), command=self.export_geojson)
         fm.add_separator()
+        fm.add_command(label=tr("menu.file.output_dir"), command=self._choose_output_dir)
+        fm.add_separator()
         fm.add_command(label=tr("menu.file.export_csv"), command=self.export_csv)
         fm.add_command(label=tr("menu.file.export_objects"), command=self.export_objects)
         fm.add_command(label=tr("menu.file.export_html"), command=self.export_html)
@@ -141,6 +194,8 @@ class App(tk.Tk):
 
         hm = tk.Menu(m, tearoff=0)
         hm.add_command(label=tr("menu.help.guide"), command=self.show_help)
+        hm.add_command(label=tr("menu.help.refs"), command=self.show_ref_help)
+        hm.add_command(label=tr("menu.help.artifacts"), command=self.show_artifact_help)
         hm.add_command(label=tr("menu.help.methods"), command=self.show_methods)
         hm.add_command(label=tr("menu.help.about"), command=self.show_about)
         m.add_cascade(label=tr("menu.help"), menu=hm)
@@ -150,13 +205,26 @@ class App(tk.Tk):
         bar = ttk.Frame(self, padding=(10, 8))
         bar.pack(side="top", fill="x")
         self.mode_var = tk.StringVar(value="roi")
-        for text, val in ((tr("tb.roi"), "roi"), (tr("tb.light"), "light"),
-                          (tr("tb.dark"), "dark"), (tr("tb.pan"), "pan")):
-            ttk.Radiobutton(bar, text=text, value=val, variable=self.mode_var,
-                            command=self._mode_changed).pack(side="left", padx=(0, 6))
+        self.mode_buttons = {}
+        for text, val, tipkey in ((tr("tb.roi"), "roi", "tip.mode_roi"),
+                                  (tr("tb.light"), "light", "tip.mode_light"),
+                                  (tr("tb.dark"), "dark", "tip.mode_dark"),
+                                  (tr("tb.pan"), "pan", "tip.mode_pan")):
+            rb = ttk.Radiobutton(bar, text=text, value=val, variable=self.mode_var,
+                                 command=self._mode_changed)
+            rb.pack(side="left", padx=(0, 6))
+            ToolTip(rb, tr(tipkey))
+            self.mode_buttons[val] = rb
         ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=8)
         ttk.Button(bar, text=tr("tb.close"), command=self.close_roi).pack(side="left", padx=3)
+        self.btn_suggest = ttk.Menubutton(bar, text=tr("tb.suggest"))
+        smenu = tk.Menu(self.btn_suggest, tearoff=0)
+        smenu.add_command(label=tr("tb.suggest_run"), command=self.suggest_roi)
+        smenu.add_command(label=tr("tb.suggest_undo"), command=self.undo_suggest)
+        self.btn_suggest["menu"] = smenu
+        self.btn_suggest.pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.compute"), style="Accent.TButton", command=self.compute).pack(side="left", padx=3)
+        ttk.Button(bar, text=tr("tb.back_edit"), command=self.back_to_edit).pack(side="left", padx=3)
         self.btn_peek = ttk.Button(bar, text=tr("tb.peek"))
         self.btn_peek.pack(side="left", padx=3)
         self.btn_peek.bind("<ButtonPress-1>", lambda e: self.view.set_peek(True))
@@ -168,6 +236,10 @@ class App(tk.Tk):
         ttk.Button(bar, text=tr("tb.save_next"), command=self.save_and_next).pack(side="left", padx=3)
         self.progress = ttk.Progressbar(bar, mode="indeterminate", length=120)
         self.progress.pack(side="right", padx=6)
+        self.guide_var = tk.StringVar(value="")
+        self.guide_label = ttk.Label(self, textvariable=self.guide_var,
+                                     foreground="#B9770E", padding=(12, 2))
+        self.guide_label.pack(side="top", fill="x")
 
     def _build_body(self) -> None:
         body = ttk.PanedWindow(self, orient="horizontal")
@@ -197,8 +269,25 @@ class App(tk.Tk):
         self.var_minarea = tk.StringVar(value=str(self.session.params.min_area_um2))
         self.var_channel = tk.StringVar(value=str(self.session.params.channel + 1))
         self.var_decomp = tk.BooleanVar(value=self.session.params.decompose)
+        self.var_threshold = tk.StringVar(value=str(self.session.params.threshold_frac))
+        self.var_auto_reject = tk.BooleanVar(value=self.session.params.auto_reject)
+        self.var_rej_small = tk.BooleanVar(value=self.session.params.reject_small)
+        self.var_rej_border = tk.BooleanVar(value=self.session.params.reject_border)
+        self.var_rej_sat = tk.BooleanVar(value=self.session.params.reject_sat)
+        self.var_rej_shape = tk.BooleanVar(value=self.session.params.reject_shape)
+        self.var_border_frac = tk.StringVar(value=str(self.session.params.border_frac_max * 100))
+        self.var_border_area = tk.StringVar(value=str(self.session.params.border_area_um2))
+        self.var_sat_frac = tk.StringVar(value=str(self.session.params.reject_sat_frac * 100))
+        self.var_aspect = tk.StringVar(value=str(self.session.params.reject_aspect))
+        self.var_solidity = tk.StringVar(value=str(self.session.params.reject_solidity))
+        self.var_show_reject = tk.BooleanVar(value=False)
+        self.var_output = tk.StringVar(value=self.session.params.output_dir)
+        self.var_save_overlay = tk.BooleanVar(value=self.session.params.save_overlay)
+        self.var_save_masks = tk.BooleanVar(value=self.session.params.save_masks)
+        self.var_save_annot = tk.BooleanVar(value=self.session.params.save_annotations)
 
         rows = [(tr("param.scale"), self.var_scale), (tr("param.alpha"), self.var_alpha),
+                (tr("param.threshold"), self.var_threshold),
                 (tr("param.sigma"), self.var_sigma), (tr("param.min_area"), self.var_minarea),
                 (tr("param.channel"), self.var_channel)]
         r = 0
@@ -207,6 +296,9 @@ class App(tk.Tk):
             ttk.Entry(pf, textvariable=var, width=14).grid(row=r, column=1, sticky="e", pady=5)
             r += 1
 
+        ttk.Label(pf, text=tr("param.threshold_note"), wraplength=330,
+                  foreground="#666").grid(row=r, column=0, columnspan=2, sticky="w", pady=(0, 4))
+        r += 1
         ttk.Label(pf, text=tr("param.language")).grid(row=r, column=0, sticky="w", pady=5)
         self.lang_combo = ttk.Combobox(pf, values=list(LANGUAGES.values()), state="readonly", width=14)
         self.lang_combo.set(LANGUAGES[current_language()])
@@ -227,6 +319,74 @@ class App(tk.Tk):
         r += 1
         ttk.Label(pf, text=tr("tip.text"), justify="left", wraplength=330).grid(
             row=r, column=0, columnspan=2, sticky="w", pady=6)
+
+        # --- 输出与伪影页 ---
+        of = ttk.Frame(nb, padding=10)
+        nb.add(of, text=tr("tab.output"))
+        ro = 0
+        ttk.Label(of, text=tr("param.output_dir")).grid(row=ro, column=0, columnspan=2, sticky="w", pady=(8, 2))
+        ro += 1
+        ttk.Entry(of, textvariable=self.var_output, width=34).grid(
+            row=ro, column=0, columnspan=2, sticky="ew")
+        ro += 1
+        ttk.Button(of, text=tr("param.browse"), command=self._browse_output).grid(
+            row=ro, column=0, columnspan=2, sticky="ew", pady=4)
+        ro += 1
+        ttk.Checkbutton(of, text=tr("param.save_overlay"), variable=self.var_save_overlay).grid(
+            row=ro, column=0, columnspan=2, sticky="w")
+        ro += 1
+        ttk.Checkbutton(of, text=tr("param.save_masks"), variable=self.var_save_masks).grid(
+            row=ro, column=0, columnspan=2, sticky="w")
+        ro += 1
+        ttk.Checkbutton(of, text=tr("param.save_annot"), variable=self.var_save_annot).grid(
+            row=ro, column=0, columnspan=2, sticky="w")
+        ro += 1
+
+        ttk.Separator(of, orient="horizontal").grid(row=ro, column=0, columnspan=2, sticky="ew", pady=(6, 2))
+        ro += 1
+        ttk.Checkbutton(of, text=tr("param.auto_reject"), variable=self.var_auto_reject).grid(
+            row=ro, column=0, columnspan=2, sticky="w")
+        ro += 1
+        ttk.Label(of, text=tr("param.auto_reject_note"), wraplength=330,
+                  foreground="#666").grid(row=ro, column=0, columnspan=2, sticky="w")
+        ro += 1
+        lf = ttk.LabelFrame(of, text=tr("param.reject_rules"), padding=6)
+        lf.grid(row=ro, column=0, columnspan=2, sticky="ew", pady=(6, 4))
+        ro += 1
+        ttk.Checkbutton(lf, text=tr("param.rej_small"), variable=self.var_rej_small).grid(
+            row=0, column=0, columnspan=2, sticky="w")
+        ttk.Entry(lf, textvariable=self.var_minarea, width=6).grid(row=0, column=2, sticky="e")
+        ttk.Label(lf, text="µm²").grid(row=0, column=3, sticky="w")
+        ttk.Checkbutton(lf, text=tr("param.rej_border"), variable=self.var_rej_border).grid(
+            row=1, column=0, columnspan=2, sticky="w")
+        ttk.Entry(lf, textvariable=self.var_border_frac, width=6).grid(row=1, column=2, sticky="e")
+        ttk.Label(lf, text="%").grid(row=1, column=3, sticky="w")
+        ttk.Label(lf, text=tr("param.rej_border_area")).grid(row=2, column=0, columnspan=2, sticky="w")
+        ttk.Entry(lf, textvariable=self.var_border_area, width=6).grid(row=2, column=2, sticky="e")
+        ttk.Label(lf, text="µm²").grid(row=2, column=3, sticky="w")
+        ttk.Checkbutton(lf, text=tr("param.rej_sat"), variable=self.var_rej_sat).grid(
+            row=3, column=0, columnspan=2, sticky="w")
+        ttk.Entry(lf, textvariable=self.var_sat_frac, width=6).grid(row=3, column=2, sticky="e")
+        ttk.Label(lf, text="%").grid(row=3, column=3, sticky="w")
+        ttk.Checkbutton(lf, text=tr("param.rej_shape"), variable=self.var_rej_shape).grid(
+            row=4, column=0, columnspan=2, sticky="w")
+        ttk.Entry(lf, textvariable=self.var_aspect, width=6).grid(row=4, column=2, sticky="e")
+        ttk.Label(lf, text=tr("param.rej_solidity")).grid(row=5, column=0, columnspan=1, sticky="w")
+        ttk.Entry(lf, textvariable=self.var_solidity, width=6).grid(row=5, column=2, sticky="e")
+        ttk.Button(lf, text=tr("param.preset_default"), command=self._preset_default).grid(
+            row=6, column=0, columnspan=2, sticky="ew", pady=(6, 2))
+        ttk.Button(lf, text=tr("param.preset_conservative"), command=self._preset_conservative).grid(
+            row=6, column=2, columnspan=2, sticky="ew", pady=(6, 2))
+        ro += 1
+        ttk.Checkbutton(of, text=tr("param.show_reject"), variable=self.var_show_reject,
+                        command=self._refresh_reject_overlay).grid(
+            row=ro, column=0, columnspan=2, sticky="w")
+        ro += 1
+        ttk.Button(of, text=tr("param.artifact_help"), command=self.show_artifact_help).grid(
+            row=ro, column=0, columnspan=2, sticky="ew", pady=4)
+        ro += 1
+
+
 
         # --- 结果页 ---
         rf = ttk.Frame(nb, padding=10)
@@ -323,7 +483,8 @@ class App(tk.Tk):
             self.load_index(idx)
             if res is not None and code == res.code:
                 self.current_result = res
-                self.view.set_overlays(dark=res.dark_mask, focal=res.focal_mask, roi=res.roi_mask)
+                self.view.set_overlays(dark=res.dark_mask, focal=res.focal_mask, roi=res.roi_mask,
+                               reject=res.rejected_mask if self.var_show_reject.get() else None)
                 self._show_result(res)
         else:
             self.set_status(tr("status.first_hint"))
@@ -334,6 +495,7 @@ class App(tk.Tk):
     def _first_hint(self) -> None:
         self.status.set(tr("status.first_hint"))
         self.bind("<F1>", lambda e: self.show_help())
+        self._update_guide()
 
     def set_status(self, text: str) -> None:
         self.status.set(text)
@@ -348,6 +510,7 @@ class App(tk.Tk):
         n = len(self.view.polygon)
         self.set_status(tr("status.annotation", n=n, l=len(self.view.light_pts),
                            d=len(self.view.dark_pts)))
+        self._update_guide()
 
     # ------------------------------------------------------------------
     # 参数
@@ -356,11 +519,26 @@ class App(tk.Tk):
         p = Params()
         p.um_per_px = float(self.var_scale.get())
         p.alpha = float(self.var_alpha.get())
+        p.threshold_frac = float(self.var_threshold.get())
+        p.auto_reject = bool(self.var_auto_reject.get())
+        p.reject_small = bool(self.var_rej_small.get())
+        p.reject_border = bool(self.var_rej_border.get())
+        p.reject_sat = bool(self.var_rej_sat.get())
+        p.reject_shape = bool(self.var_rej_shape.get())
+        p.border_frac_max = float(self.var_border_frac.get()) / 100.0
+        p.border_area_um2 = float(self.var_border_area.get())
+        p.reject_sat_frac = float(self.var_sat_frac.get()) / 100.0
+        p.reject_aspect = float(self.var_aspect.get())
+        p.reject_solidity = float(self.var_solidity.get())
         p.sigma_px = float(self.var_sigma.get())
         p.min_area_um2 = float(self.var_minarea.get())
         ch = int(self.var_channel.get())
         p.channel = max(0, min(2, ch - 1))
         p.decompose = bool(self.var_decomp.get())
+        p.output_dir = self.var_output.get().strip()
+        p.save_overlay = bool(self.var_save_overlay.get())
+        p.save_masks = bool(self.var_save_masks.get())
+        p.save_annotations = bool(self.var_save_annot.get())
         p.language = current_language()
         return p
 
@@ -373,6 +551,7 @@ class App(tk.Tk):
         self.session.params = p
         p.save(self._params_path())
         self.set_status(tr("status.params_applied"))
+        self._update_guide()
 
     # ------------------------------------------------------------------
     # 文件与工程
@@ -421,20 +600,26 @@ class App(tk.Tk):
         self.view.closed = len(e.polygon) >= 3
         self.view.set_overlays()
         self.current_result = None
+        self._roi_backup = None
         self._clear_result_text()
         if e.row:
             self._show_row(e.row)
         self.counter.set(f"{i + 1} / {len(self.session.entries)}　{e.code}")
         self.set_status(f"{e.code}　{os.path.basename(e.path)}")
         self._refresh_tree()
+        self._update_guide()
 
     def prev_image(self) -> None:
         if self.index > 0:
             self.load_index(self.index - 1)
+        else:
+            self.set_status(tr("status.first_image"))
 
     def next_image(self) -> None:
         if self.index + 1 < len(self.session.entries):
             self.load_index(self.index + 1)
+        else:
+            self.set_status(tr("status.last_image"))
 
     def save_and_next(self) -> None:
         if self.current_result is None:
@@ -443,6 +628,8 @@ class App(tk.Tk):
             self.compute(after_save=True)
             return
         self._store_current()
+        if not self._save_artifacts(self.current_result):
+            return
         if self.index + 1 < len(self.session.entries):
             self.load_index(self.index + 1)
         else:
@@ -485,10 +672,25 @@ class App(tk.Tk):
         self._project_path = path
         self.var_scale.set(str(self.session.params.um_per_px))
         self.var_alpha.set(str(self.session.params.alpha))
+        self.var_threshold.set(str(self.session.params.threshold_frac))
+        self.var_auto_reject.set(self.session.params.auto_reject)
+        self.var_rej_small.set(self.session.params.reject_small)
+        self.var_rej_border.set(self.session.params.reject_border)
+        self.var_rej_sat.set(self.session.params.reject_sat)
+        self.var_rej_shape.set(self.session.params.reject_shape)
+        self.var_border_frac.set(str(self.session.params.border_frac_max * 100))
+        self.var_border_area.set(str(self.session.params.border_area_um2))
+        self.var_sat_frac.set(str(self.session.params.reject_sat_frac * 100))
+        self.var_aspect.set(str(self.session.params.reject_aspect))
+        self.var_solidity.set(str(self.session.params.reject_solidity))
         self.var_sigma.set(str(self.session.params.sigma_px))
         self.var_minarea.set(str(self.session.params.min_area_um2))
         self.var_channel.set(str(self.session.params.channel + 1))
         self.var_decomp.set(self.session.params.decompose)
+        self.var_output.set(self.session.params.output_dir)
+        self.var_save_overlay.set(self.session.params.save_overlay)
+        self.var_save_masks.set(self.session.params.save_masks)
+        self.var_save_annot.set(self.session.params.save_annotations)
         if self.session.entries:
             self.load_index(0)
         self.set_status(tr("status.opened_project", p=os.path.basename(path)))
@@ -507,6 +709,48 @@ class App(tk.Tk):
             self.view.close_polygon()
             self.set_status(tr("status.closed"))
 
+    def back_to_edit(self) -> None:
+        if self.current_result is None:
+            self.set_status(tr("status.no_result"))
+            return
+        self.current_result = None
+        self.view.set_overlays()
+        self._clear_result_text()
+        self.mode_var.set("light")
+        self._mode_changed()
+        self._update_guide()
+        self.set_status(tr("status.back_edit"))
+
+    def show_ref_help(self) -> None:
+        self._text_dialog(tr("dlg.ref_help_title"), tr("ref_help.text"), 640, 520)
+
+    def _preset_default(self) -> None:
+        self.var_rej_small.set(True); self.var_rej_border.set(True)
+        self.var_rej_sat.set(True); self.var_rej_shape.set(True)
+        self.var_minarea.set("12.0"); self.var_border_frac.set("60")
+        self.var_border_area.set("200.0"); self.var_sat_frac.set("50")
+        self.var_aspect.set("8.0"); self.var_solidity.set("0.5")
+        self.set_status(tr("status.preset_default"))
+
+    def _preset_conservative(self) -> None:
+        self.var_rej_small.set(True); self.var_rej_border.set(True)
+        self.var_rej_sat.set(True); self.var_rej_shape.set(True)
+        self.var_minarea.set("6.0"); self.var_border_frac.set("80")
+        self.var_border_area.set("400.0"); self.var_sat_frac.set("70")
+        self.var_aspect.set("12.0"); self.var_solidity.set("0.3")
+        self.set_status(tr("status.preset_conservative"))
+
+    def _refresh_reject_overlay(self) -> None:
+        res = self.current_result
+        if res is None:
+            return
+        rej = res.rejected_mask if self.var_show_reject.get() else None
+        self.view.set_overlays(dark=res.dark_mask, focal=res.focal_mask, roi=res.roi_mask, reject=rej)
+
+    def show_artifact_help(self) -> None:
+        text = tr("artifact_help.text") + chr(10) + chr(10) + tr("artifact_help.custom")
+        self._text_dialog(tr("dlg.artifact_title"), text, 660, 600)
+
     def clear_annotation(self) -> None:
         self.view.undo_all()
         self.current_result = None
@@ -514,18 +758,169 @@ class App(tk.Tk):
         self._clear_result_text()
 
     # ------------------------------------------------------------------
-    # 计算
+    # 建议 ROI（自动轮廓，可编辑）
     # ------------------------------------------------------------------
-    def _can_compute(self) -> bool:
+    def suggest_roi(self) -> None:
         if self.current_image is None:
             messagebox.showinfo(tr("dlg.tip"), tr("dlg.need_image"))
+            return
+        self._roi_backup = {"polygon": list(self.view.polygon), "closed": bool(self.view.closed)}
+        r = make_suggestion(self.current_image.rgb, self.session.params.um_per_px)
+        if r is None:
+            messagebox.showwarning(tr("dlg.suggest_title"), tr("dlg.suggest_fail"))
+            return
+        self.view.polygon = [tuple(p) for p in r["polygon"]]
+        self.view.closed = True
+        self.view.mask_dark = None
+        self.view.mask_focal = None
+        self.view.mask_roi = None
+        self.view.set_overlays()
+        self.current_result = None
+        self._clear_result_text()
+        self._annotation_changed()
+        self.set_status(tr("status.suggest_done", a=f"{r['area_mm2']:.3f}", w=f"{r['width_px']:.0f}"))
+        if not r["plausible"]:
+            messagebox.showwarning(tr("dlg.suggest_title"), tr("dlg.suggest_check"))
+
+    def undo_suggest(self) -> None:
+        backup = getattr(self, "_roi_backup", None)
+        if not backup:
+            self.set_status(tr("status.suggest_none"))
+            return
+        self.view.polygon = [tuple(p) for p in backup["polygon"]]
+        self.view.closed = bool(backup["closed"])
+        self.view.set_overlays()
+        self.current_result = None
+        self._clear_result_text()
+        self._annotation_changed()
+        self._roi_backup = None
+        self.set_status(tr("status.suggest_undone"))
+
+    # ------------------------------------------------------------------
+    # 计算
+    # ------------------------------------------------------------------
+    def _update_guide(self) -> None:
+        if not hasattr(self, "guide_var"):
+            return
+        if self.current_image is None:
+            text, color = tr("guide.open"), "#B9770E"
+        elif len(self.view.polygon) < 3 or not self.view.closed:
+            text, color = tr("guide.roi"), "#B9770E"
+        elif not self.view.light_pts:
+            text, color = tr("guide.light"), "#B9770E"
+        elif not self.view.dark_pts:
+            text, color = tr("guide.dark"), "#B9770E"
+        elif self.current_result is None:
+            text, color = tr("guide.compute"), "#B9770E"
+        else:
+            text, color = tr("guide.save"), "#2E8B57"
+        self.guide_var.set(text)
+        try:
+            self.guide_label.configure(foreground=color)
+        except Exception:
+            pass
+
+    def _missing_step(self):
+        if self.current_image is None:
+            return ("dlg.need_image", None)
+        if len(self.view.polygon) < 3 or not self.view.closed:
+            return ("dlg.need_roi", "roi")
+        if not self.view.light_pts:
+            return ("dlg.need_light", "light")
+        if not self.view.dark_pts:
+            return ("dlg.need_dark", "dark")
+        return None
+
+    def _can_compute(self) -> bool:
+        miss = self._missing_step()
+        if miss:
+            key, mode = miss
+            messagebox.showinfo(tr("dlg.guide_title"), tr(key))
+            if mode:
+                self.mode_var.set(mode)
+                self._mode_changed()
             return False
-        if len(self.view.polygon) < 3:
-            messagebox.showinfo(tr("dlg.tip"), tr("dlg.need_roi"))
+        return True
+
+    # ------------------------------------------------------------------
+    # 输出目录与逐张保存
+    # ------------------------------------------------------------------
+    def _choose_output_dir(self) -> str:
+        d = filedialog.askdirectory(title=tr("dlg.output_dir"))
+        if not d:
+            return ""
+        self.session.params.output_dir = d
+        if hasattr(self, "var_output"):
+            self.var_output.set(d)
+        try:
+            self.session.params.save(self._params_path())
+        except Exception:
+            pass
+        return d
+
+    def _browse_output(self) -> None:
+        d = self._choose_output_dir()
+        if d:
+            self.set_status(tr("status.saved_to", p=d))
+
+    def _ensure_output_dir(self) -> str:
+        if hasattr(self, "var_output"):
+            typed = self.var_output.get().strip()
+            if typed:
+                self.session.params.output_dir = typed
+        d = self.session.params.output_dir.strip()
+        if d:
+            try:
+                os.makedirs(d, exist_ok=True)
+            except Exception:
+                pass
+            return d
+        return self._choose_output_dir()
+
+    def _save_artifacts(self, res: AnalysisResult) -> bool:
+        out = self._ensure_output_dir()
+        if not out:
+            self.set_status(tr("status.output_cancelled"))
             return False
-        if not self.view.light_pts or not self.view.dark_pts:
-            messagebox.showinfo(tr("dlg.tip"), tr("dlg.need_refs"))
+        p = self.session.params
+        if hasattr(self, "var_save_overlay"):
+            p.save_overlay = bool(self.var_save_overlay.get())
+            p.save_masks = bool(self.var_save_masks.get())
+            p.save_annotations = bool(self.var_save_annot.get())
+        try:
+            os.makedirs(out, exist_ok=True)
+            export_results(os.path.join(out, "results.csv"), self.session.results_rows())
+            if p.save_annotations:
+                ad = os.path.join(out, "annotations")
+                os.makedirs(ad, exist_ok=True)
+                payload = {
+                    "code": res.code, "image": res.path,
+                    "polygon": [list(map(float, q)) for q in res.polygon],
+                    "light_pts": [list(map(float, q)) for q in res.light_pts],
+                    "dark_pts": [list(map(float, q)) for q in res.dark_pts],
+                    "params": res.params.to_dict(),
+                    "result": result_to_dict(res),
+                }
+                with open(os.path.join(ad, res.code + ".json"), "w", encoding="utf-8") as fh:
+                    json.dump(payload, fh, ensure_ascii=False, indent=2)
+            if p.save_overlay and self.current_image is not None:
+                od = os.path.join(out, "overlays")
+                os.makedirs(od, exist_ok=True)
+                save_overlay(os.path.join(od, res.code + ".jpg"), self.current_image.rgb,
+                             res.roi_mask, res.dark_mask, res.focal_mask,
+                             res.light_pts, res.dark_pts, res.polygon,
+                             format_caption(res.code, res.metrics.daf_pct,
+                                            res.metrics.dark_mm2, res.tau_u, res.qc.grade))
+            if p.save_masks:
+                md = os.path.join(out, "masks")
+                os.makedirs(md, exist_ok=True)
+                save_mask_png(os.path.join(md, res.code + "_roi.png"), res.roi_mask)
+                save_mask_png(os.path.join(md, res.code + "_dark.png"), res.dark_mask)
+                save_mask_png(os.path.join(md, res.code + "_focal.png"), res.focal_mask)
+        except Exception as ex:
+            messagebox.showerror(tr("dlg.error"), tr("dlg.save_failed", e=str(ex)))
             return False
+        self.set_status(tr("status.saved_to", p=out))
         return True
 
     def compute(self, after_save: bool = False) -> None:
@@ -587,8 +982,11 @@ class App(tk.Tk):
         self.session.update_from_result(res)
         self._refresh_tree()
         self.set_status(tr("status.done", code=res.code, t=res.elapsed_s))
-        if after_save and self.index + 1 < len(self.session.entries):
-            self.load_index(self.index + 1)
+        self._update_guide()
+        if after_save:
+            if self._save_artifacts(res):
+                if self.index + 1 < len(self.session.entries):
+                    self.load_index(self.index + 1)
 
     def _clear_result_text(self) -> None:
         self.result_text.delete("1.0", "end")
@@ -603,7 +1001,9 @@ class App(tk.Tk):
             f'{tr("res.roi_area")}: {res.roi_mask.sum() * res.params.um_per_px ** 2 / 1e6:.4f} mm²',
             f'{tr("res.dark_area")}: {m.dark_mm2:.4f} mm²',
             f'{tr("res.daf")}: {m.daf_pct:.2f} %  (95%CI {m.ci_low:.2f}–{m.ci_high:.2f})',
-            f'{tr("res.daf_raw")}: {m.daf_raw_pct:.2f} %  ({tr("res.artifact")} {m.artifact_pct:.1f}%)',
+            f'{tr("res.daf_raw")}: {m.daf_raw_pct:.2f} %',
+            tr("res.artifact_line", p=f"{m.artifact_pct:.1f}", n=m.n_rejected),
+            f'{tr("res.reject_state")}: ' + (tr("res.reject_on") if res.params.auto_reject else tr("res.reject_off")),
             f'{tr("res.focal")}: {m.focal_pct:.2f} %',
             "",
             f'{tr("res.mean_u")}: {m.mean_u:.3f}',
@@ -612,7 +1012,7 @@ class App(tk.Tk):
             "",
             f'{tr("res.n_objects")}: {m.n_objects}',
             f'{tr("res.obj_mean")}: {m.obj_mean_um2:.1f} µm²',
-            f'{tr("res.rejected")}: {m.n_rejected}',
+
             "",
             f'{tr("res.light_ref")}: {res.calibration.light_value:.1f}',
             f'{tr("res.dark_ref")}: {res.calibration.dark_value:.1f}',
@@ -624,6 +1024,10 @@ class App(tk.Tk):
             f'{tr("res.sensitivity")}: {m.daf_tau_low:.2f} / {m.daf_tau_mid:.2f} / {m.daf_tau_high:.2f} %',
             f'{tr("res.grade")}: {self._grade(res.qc.grade)} ({res.qc.score})',
         ]
+        if m.artifact_pct > 0 and not self.var_show_reject.get():
+            lines.append(tr("res.reject_note"))
+        lines.append("")
+        lines.append(tr("res.hint"))
         self.result_text.delete("1.0", "end")
         self.result_text.insert("1.0", "\n".join(lines))
         self._show_qc(res)

@@ -41,6 +41,7 @@ class AnalysisResult:
     roi_mask: np.ndarray
     dark_mask: np.ndarray
     focal_mask: np.ndarray
+    rejected_mask: np.ndarray
     u: np.ndarray
     u_smooth: np.ndarray
     u_focal: np.ndarray
@@ -106,12 +107,12 @@ def analyze(path: str,
     tau_int, tau_u = threshold_at(params.threshold_frac)
 
     dark_raw = roi & (ch < tau_int)
-    dark, feats = analyze_objects(dark_raw, u, roi, ch, params, apply_filter=True)
+    dark, feats = analyze_objects(dark_raw, u, roi, ch, params, apply_filter=params.auto_reject)
 
     if params.decompose:
         null_f = estimate_null(u_f, roi, refmask, params.alpha)
         focal_raw = roi & (u_f > null_f.threshold)
-        focal, _ = analyze_objects(focal_raw, u_f, roi, ch, params, apply_filter=True)
+        focal, _ = analyze_objects(focal_raw, u_f, roi, ch, params, apply_filter=params.auto_reject)
     else:
         null_f = None
         focal = np.zeros_like(roi)
@@ -125,7 +126,7 @@ def analyze(path: str,
     for frac in params.threshold_frac_sensitivity:
         ti, _ = threshold_at(frac)
         cand = roi & (ch < ti)
-        masked, _ = analyze_objects(cand, u, roi, ch, params, apply_filter=True)
+        masked, _ = analyze_objects(cand, u, roi, ch, params, apply_filter=params.auto_reject)
         dafs[frac] = float(masked.sum() / roi.sum() * 100)
 
     kept_areas = np.array([f.area_um2 for f in feats if not f.reject], dtype=np.float64)
@@ -148,7 +149,7 @@ def analyze(path: str,
         path=path, params=params, metrics=metrics, qc=qc, calibration=cal,
         null=null, null_focal=null_f, tau_int=tau_int, tau_u=tau_u, polygon=list(polygon),
         light_pts=list(light_pts), dark_pts=list(dark_pts),
-        roi_mask=roi, dark_mask=dark, focal_mask=focal,
+        roi_mask=roi, dark_mask=dark, focal_mask=focal, rejected_mask=(dark_raw & ~dark),
         u=u, u_smooth=u_s, u_focal=u_f, objects=feats,
         elapsed_s=time.time() - t0)
 

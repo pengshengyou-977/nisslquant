@@ -71,7 +71,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "浏览/平移", "tb.close": "闭合轮廓", "tb.compute": "计算",
         "tb.prev": "◀ 上一张", "tb.next": "下一张 ▶", "tb.save_next": "保存并下一张", "tb.peek": "按住看原图",
 
-        "tab.params": "参数", "tab.results": "结果", "tab.qc": "质控", "tab.list": "清单",
+        "tab.params": "参数", "tab.output": "输出", "tab.results": "结果", "tab.qc": "质控", "tab.list": "清单",
         "param.scale": "比例尺（µm/px）", "param.alpha": "错误率 α",
         "param.sigma": "分解尺度 σ（px）", "param.min_area": "最小对象面积（µm²）",
         "param.channel": "颜色通道（1=R）", "param.decompose": "启用局灶/弥漫分解",
@@ -87,8 +87,8 @@ T: Dict[str, Dict[str, str]] = {
 
         "status.ready": "就绪", "status.first_hint": "请打开图像或文件夹开始；按 F1 查看使用说明",
         "status.mode_roi": "勾画 ROI：沿颗粒层外缘逐点单击，Enter 或点回起点闭合",
-        "status.mode_light": "浅染参考：在浅色组织上点 1–3 处",
-        "status.mode_dark": "深染参考：在深色斑块上点 1–3 处",
+        "status.mode_light": "浅染参考：不需要找最浅的；点层内较浅、均匀的神经毡 1–3 处；右键拖动可平移",
+        "status.mode_dark": "深染参考：滚轮放大、右键拖动，圈出最深部分；若深染过多可少标几个点（最少 1 个）",
         "status.mode_pan": "浏览模式：左键拖动平移，滚轮缩放",
         "status.annotation": "ROI 顶点 {n} 个；浅参考 {l} 处；深参考 {d} 处",
         "status.params_applied": "参数已应用", "status.loaded": "已载入 {n} 张图像",
@@ -158,8 +158,8 @@ T: Dict[str, Dict[str, str]] = {
                          "局灶分量仍按浅参考零分布的单侧错误率 α 定阈。\n\n"
                          "【局灶/弥漫分解】\nu_s = Gauss(σ) * u，u_f = u − u_s；\n"
                          "σ 默认 35 px，约合一个颗粒细胞胞体直径。\n\n"
-                         "【不确定度】\nROI 像素 bootstrap，默认 120 次，报告 95% 置信区间。\n"
-                         "该区间只反映抽样误差，不含染色与切片本身的不确定性。"),
+                         "【不确定度】\n对象级 bootstrap：对保留的深染斑块面积有放回重采样，默认 120 次，报告 95% 置信区间（保留斑块少于 30 个时改用像素级重采样）。\n"
+                         "该区间只反映斑块构成带来的不确定性，不含染色与切片本身的不确定性。"),
     },
 
     # ------------------------------------------------------------------
@@ -181,7 +181,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "瀏覽/平移", "tb.close": "閉合輪廓", "tb.compute": "計算",
         "tb.prev": "◀ 上一張", "tb.next": "下一張 ▶", "tb.save_next": "儲存並下一張", "tb.peek": "按住看原圖",
 
-        "tab.params": "參數", "tab.results": "結果", "tab.qc": "品管", "tab.list": "清單",
+        "tab.params": "參數", "tab.output": "輸出", "tab.results": "結果", "tab.qc": "品管", "tab.list": "清單",
         "param.scale": "比例尺（µm/px）", "param.alpha": "錯誤率 α",
         "param.sigma": "分解尺度 σ（px）", "param.min_area": "最小物件面積（µm²）",
         "param.channel": "顏色通道（1=R）", "param.decompose": "啟用局灶/瀰漫分解",
@@ -268,8 +268,8 @@ T: Dict[str, Dict[str, str]] = {
                          "局灶分量仍按淺參考零分布的單側錯誤率 α 定閾。\n\n"
                          "【局灶/瀰漫分解】\nu_s = Gauss(σ) * u，u_f = u − u_s；\n"
                          "σ 預設 35 px，約合一個顆粒細胞胞體直徑。\n\n"
-                         "【不確定度】\nROI 像素 bootstrap，預設 120 次，報告 95% 信賴區間。\n"
-                         "該區間只反映抽樣誤差，不含染色與切片本身的不確定性。"),
+                         "【不確定度】\n物件級 bootstrap：對保留的濃染斑塊面積有放回重採樣，預設 120 次，報告 95% 信賴區間（保留斑塊少於 30 個時改用像素級重採樣）。\n"
+                         "該區間只反映斑塊組成帶來的不確定性，不含染色與切片本身的不確定性。"),
     },
 
     # ------------------------------------------------------------------
@@ -291,7 +291,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "Browse/Pan", "tb.close": "Close Contour", "tb.compute": "Compute",
         "tb.prev": "◀ Previous", "tb.next": "Next ▶", "tb.save_next": "Save & Next", "tb.peek": "Hold to Compare",
 
-        "tab.params": "Parameters", "tab.results": "Results", "tab.qc": "QC", "tab.list": "List",
+        "tab.params": "Parameters", "tab.output": "Output", "tab.results": "Results", "tab.qc": "QC", "tab.list": "List",
         "param.scale": "Scale (µm/px)", "param.alpha": "Error rate α",
         "param.sigma": "Decomposition σ (px)", "param.min_area": "Min object area (µm²)",
         "param.channel": "Color channel (1=R)", "param.decompose": "Enable focal/diffuse decomposition",
@@ -307,8 +307,8 @@ T: Dict[str, Dict[str, str]] = {
 
         "status.ready": "Ready", "status.first_hint": "Open an image or folder to start; press F1 for help",
         "status.mode_roi": "Draw ROI: click along the granule layer; Enter or click the first point to close",
-        "status.mode_light": "Light reference: click 1–3 pale areas",
-        "status.mode_dark": "Dark reference: click 1–3 dark plaques",
+        "status.mode_light": "Light reference: no need for the palest area; 1-3 moderately pale, uniform neuropil regions; right-drag to pan",
+        "status.mode_dark": "Dark reference: zoom and right-drag, enclose the darkest part; if dark area is too large, mark fewer points (min 1)",
         "status.mode_pan": "Browse: drag with the left button to pan, wheel to zoom",
         "status.annotation": "ROI vertices: {n}; light refs: {l}; dark refs: {d}",
         "status.params_applied": "Parameters applied", "status.loaded": "Loaded {n} images",
@@ -381,8 +381,8 @@ T: Dict[str, Dict[str, str]] = {
                          "The focal component still uses the one-sided error rate α of the light-reference null.\n\n"
                          "[Focal/diffuse decomposition]\nu_s = Gauss(σ) * u, u_f = u − u_s;\n"
                          "σ defaults to 35 px, about one granule-cell soma.\n\n"
-                         "[Uncertainty]\nROI pixel bootstrap, 120 resamples by default, 95% CI.\n"
-                         "It reflects sampling error only, not staining or sectioning uncertainty."),
+                         "[Uncertainty]\nObject-level bootstrap: retained dark patches are resampled with replacement, 120 resamples by default, 95% CI (pixel-level resampling is used when fewer than 30 patches are retained).\n"
+                         "It reflects the uncertainty from patch composition only, not staining or sectioning uncertainty."),
     },
 
     # ------------------------------------------------------------------
@@ -404,7 +404,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "Parcourir/Déplacer", "tb.close": "Fermer le contour", "tb.compute": "Calculer",
         "tb.prev": "◀ Précédent", "tb.next": "Suivant ▶", "tb.save_next": "Enregistrer et suivant", "tb.peek": "Maintenir pour comparer",
 
-        "tab.params": "Paramètres", "tab.results": "Résultats", "tab.qc": "CQ", "tab.list": "Liste",
+        "tab.params": "Paramètres", "tab.output": "Sortie", "tab.results": "Résultats", "tab.qc": "CQ", "tab.list": "Liste",
         "param.scale": "Échelle (µm/px)", "param.alpha": "Taux d'erreur α",
         "param.sigma": "Échelle de décomposition σ (px)", "param.min_area": "Aire minimale (µm²)",
         "param.channel": "Canal de couleur (1=R)", "param.decompose": "Activer la décomposition focale/diffuse",
@@ -420,8 +420,8 @@ T: Dict[str, Dict[str, str]] = {
 
         "status.ready": "Prêt", "status.first_hint": "Ouvrez une image ou un dossier ; F1 pour l'aide",
         "status.mode_roi": "Tracer la ROI : cliquez le long de la couche granulaire ; Entrée ou premier point pour fermer",
-        "status.mode_light": "Référence claire : cliquez 1–3 zones pâles",
-        "status.mode_dark": "Référence sombre : cliquez 1–3 plaques sombres",
+        "status.mode_light": "Référence claire : 1–3 zones de neuropile les plus pâles et uniformes ; évitez bords, plis et vides",
+        "status.mode_dark": "Référence sombre : 1–3 zones les plus sombres et denses ; évitez précipité et marques de lame",
         "status.mode_pan": "Parcourir : glisser au bouton gauche pour déplacer, molette pour zoomer",
         "status.annotation": "Sommets ROI : {n} ; réf. claires : {l} ; réf. sombres : {d}",
         "status.params_applied": "Paramètres appliqués", "status.loaded": "{n} images chargées",
@@ -493,8 +493,8 @@ T: Dict[str, Dict[str, str]] = {
                          "La composante focale utilise toujours le taux d'erreur unilatéral α de la référence claire.\n\n"
                          "[Décomposition focale/diffuse]\nu_s = Gauss(σ) * u, u_f = u − u_s ;\n"
                          "σ = 35 px par défaut, environ un soma de cellule granulaire.\n\n"
-                         "[Incertitude]\nBootstrap des pixels de la ROI, 120 rééchantillonnages, IC 95 %.\n"
-                         "Il reflète l'erreur d'échantillonnage, pas l'incertitude de coloration ou de coupe."),
+                         "[Incertitude]\nBootstrap au niveau des objets : les amas sombres retenus sont rééchantillonnés avec remise, 120 rééchantillonnages par défaut, IC 95 % (rééchantillonnage au niveau des pixels s'il reste moins de 30 amas).\n"
+                         "Il reflète l'incertitude liée à la composition des amas, pas celle de la coloration ou de la coupe."),
     },
 
     # ------------------------------------------------------------------
@@ -516,7 +516,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "Просмотр/панорама", "tb.close": "Замкнуть контур", "tb.compute": "Рассчитать",
         "tb.prev": "◀ Назад", "tb.next": "Вперёд ▶", "tb.save_next": "Сохранить и далее", "tb.peek": "Удерживать: оригинал",
 
-        "tab.params": "Параметры", "tab.results": "Результаты", "tab.qc": "Контроль", "tab.list": "Список",
+        "tab.params": "Параметры", "tab.output": "Вывод", "tab.results": "Результаты", "tab.qc": "Контроль", "tab.list": "Список",
         "param.scale": "Масштаб (µm/px)", "param.alpha": "Доля ошибки α",
         "param.sigma": "Масштаб разложения σ (px)", "param.min_area": "Мин. площадь объекта (µm²)",
         "param.channel": "Канал цвета (1=R)", "param.decompose": "Включить локальное/диффузное разложение",
@@ -532,8 +532,8 @@ T: Dict[str, Dict[str, str]] = {
 
         "status.ready": "Готово", "status.first_hint": "Откройте изображение или папку; F1 — справка",
         "status.mode_roi": "Обводка ROI: щёлкайте по зернистому слою; Enter или первая точка — замкнуть",
-        "status.mode_light": "Светлый эталон: отметьте 1–3 бледных участка",
-        "status.mode_dark": "Тёмный эталон: отметьте 1–3 тёмные бляшки",
+        "status.mode_light": "Светлый эталон: 1–3 самых бледных и однородных участка нейропиля; избегайте краёв, складок и пустот",
+        "status.mode_dark": "Тёмный эталон: 1–3 самых тёмных и плотных участка; избегайте осадка и следов ножа",
         "status.mode_pan": "Просмотр: перетаскивание левой кнопкой, колесо — масштаб",
         "status.annotation": "Вершин ROI: {n}; светлых эталонов: {l}; тёмных: {d}",
         "status.params_applied": "Параметры применены", "status.loaded": "Загружено изображений: {n}",
@@ -605,8 +605,8 @@ T: Dict[str, Dict[str, str]] = {
                          "Локальная компонента по-прежнему использует одностороннюю ошибку α.\n\n"
                          "[Разложение]\nu_s = Gauss(σ) * u, u_f = u − u_s;\n"
                          "σ по умолчанию 35 px, около одного тела зернистой клетки.\n\n"
-                         "[Неопределённость]\nBootstrap пикселей ROI, 120 повторов, 95% ДИ.\n"
-                         "Он отражает только ошибку выборки, а не неопределённость окраски или среза."),
+                         "[Неопределённость]\nBootstrap на уровне объектов: площади сохранённых тёмных фрагментов повторно выбираются с возвращением, по умолчанию 120 повторов, 95% ДИ (при числе фрагментов менее 30 — попиксельный bootstrap).\n"
+                         "Он отражает только неопределённость состава фрагментов, а не неопределённость окраски или среза."),
     },
 
     # ------------------------------------------------------------------
@@ -628,7 +628,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "閲覧/移動", "tb.close": "輪郭を閉じる", "tb.compute": "計算",
         "tb.prev": "◀ 前へ", "tb.next": "次へ ▶", "tb.save_next": "保存して次へ", "tb.peek": "押して原画像",
 
-        "tab.params": "パラメータ", "tab.results": "結果", "tab.qc": "品質管理", "tab.list": "一覧",
+        "tab.params": "パラメータ", "tab.output": "出力", "tab.results": "結果", "tab.qc": "品質管理", "tab.list": "一覧",
         "param.scale": "縮尺（µm/px）", "param.alpha": "誤差率 α",
         "param.sigma": "分解スケール σ（px）", "param.min_area": "最小面積（µm²）",
         "param.channel": "色チャンネル（1=R）", "param.decompose": "局所/びまん分解を有効化",
@@ -644,8 +644,8 @@ T: Dict[str, Dict[str, str]] = {
 
         "status.ready": "準備完了", "status.first_hint": "画像またはフォルダーを開いてください。F1 で説明",
         "status.mode_roi": "ROI 描画：顆粒層に沿ってクリックし、Enter または最初の点で閉じる",
-        "status.mode_light": "淡染基準：淡い組織を 1–3 か所クリック",
-        "status.mode_dark": "濃染基準：濃い斑塊を 1–3 か所クリック",
+        "status.mode_light": "淡染基準：層内で最も淡く均一な神経網を 1–3 か所。辺縁・折れ・空白は避ける",
+        "status.mode_dark": "濃染基準：最も濃く細胞が密集する 1–3 か所。色素沈着・刀痕は避ける",
         "status.mode_pan": "閲覧モード：左ドラッグで移動、ホイールで拡大縮小",
         "status.annotation": "ROI 頂点 {n}、淡染基準 {l}、濃染基準 {d}",
         "status.params_applied": "パラメータを適用しました", "status.loaded": "{n} 枚の画像を読み込みました",
@@ -716,8 +716,8 @@ T: Dict[str, Dict[str, str]] = {
                          "局所成分は淡染基準の片側誤差率 α で定めます。\n\n"
                          "【局所/びまん分解】\nu_s = Gauss(σ) * u、u_f = u − u_s；\n"
                          "σ は既定 35 px（顆粒細胞の細胞体程度）。\n\n"
-                         "【不確実性】\nROI 画素の bootstrap、既定 120 回、95% 信頼区間。\n"
-                         "これは抽出誤差のみを反映し、染色や切片の不確実性は含みません。"),
+                         "【不確実性】\nオブジェクト単位の bootstrap：保持された濃染斑の面積を復元抽出、既定 120 回、95% 信頼区間（保持斑が 30 個未満のときは画素単位の再標本化）。\n"
+                         "これは斑の構成による不確実性のみを反映し、染色や切片の不確実性は含みません。"),
     },
 
     # ------------------------------------------------------------------
@@ -739,7 +739,7 @@ T: Dict[str, Dict[str, str]] = {
         "tb.pan": "탐색/이동", "tb.close": "윤곽 닫기", "tb.compute": "계산",
         "tb.prev": "◀ 이전", "tb.next": "다음 ▶", "tb.save_next": "저장 후 다음", "tb.peek": "눌러서 원본",
 
-        "tab.params": "매개변수", "tab.results": "결과", "tab.qc": "품질 관리", "tab.list": "목록",
+        "tab.params": "매개변수", "tab.output": "출력", "tab.results": "결과", "tab.qc": "품질 관리", "tab.list": "목록",
         "param.scale": "축척(µm/px)", "param.alpha": "오류율 α",
         "param.sigma": "분해 척도 σ(px)", "param.min_area": "최소 면적(µm²)",
         "param.channel": "색상 채널(1=R)", "param.decompose": "국소/미만 분해 사용",
@@ -755,8 +755,8 @@ T: Dict[str, Dict[str, str]] = {
 
         "status.ready": "준비됨", "status.first_hint": "이미지나 폴더를 여세요. F1은 도움말",
         "status.mode_roi": "ROI 그리기: 과립층을 따라 클릭하고 Enter 또는 첫 점으로 닫기",
-        "status.mode_light": "연한 기준: 연한 조직을 1–3곳 클릭",
-        "status.mode_dark": "진한 기준: 진한 반점을 1–3곳 클릭",
+        "status.mode_light": "연한 기준: 층 내 가장 연하고 균일한 신경망 1–3곳. 가장자리·주름·빈 영역은 피하세요",
+        "status.mode_dark": "진한 기준: 가장 진하고 세포가 밀집한 1–3곳. 염료 침전·칼자국은 피하세요",
         "status.mode_pan": "탐색 모드: 왼쪽 드래그로 이동, 휠로 확대/축소",
         "status.annotation": "ROI 꼭짓점 {n}개; 연한 기준 {l}곳; 진한 기준 {d}곳",
         "status.params_applied": "매개변수를 적용했습니다", "status.loaded": "이미지 {n}장을 불러왔습니다",
@@ -827,8 +827,8 @@ T: Dict[str, Dict[str, str]] = {
                          "국소 성분은 연한 기준 귀무분포의 단측 오류율 α로 정합니다.\n\n"
                          "[국소/미만 분해]\nu_s = Gauss(σ) * u, u_f = u − u_s;\n"
                          "σ 기본값 35 px, 과립세포 세포체 크기 정도.\n\n"
-                         "[불확실성]\nROI 화소 bootstrap, 기본 120회, 95% 신뢰구간.\n"
-                         "이는 표본오차만 반영하며 염색이나 절편의 불확실성은 포함하지 않습니다."),
+                         "[불확실성]\n객체 단위 bootstrap: 유지된 진한 반점의 면적을 복원추출, 기본 120회, 95% 신뢰구간(유지된 반점이 30개 미만이면 화소 단위 재표본).\n"
+                         "이는 반점 구성에 따른 불확실성만 반영하며 염색이나 절편의 불확실성은 포함하지 않습니다."),
     },
 }
 
@@ -916,4 +916,631 @@ _EXTRA = {
     },
 }
 for _lang, _kv in _EXTRA.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.5 追加：建议 ROI
+# ---------------------------------------------------------------------------
+_EXTRA_AUTOROI = {
+    "zh_CN": {"tb.suggest": "建议 ROI", "status.suggest_done": "已生成建议 ROI：面积 {a} mm²，最大带宽约 {w} px；可拖动顶点修改", "dlg.suggest_title": "建议 ROI", "dlg.suggest_fail": "未能生成建议 ROI，请手工勾画", "dlg.suggest_check": "建议 ROI 的形态不太合理（面积/实心度/贴边），请拖动顶点或手工重画后再计算"},
+    "zh_TW": {"tb.suggest": "建議 ROI", "status.suggest_done": "已產生建議 ROI：面積 {a} mm²，最大頻寬約 {w} px；可拖動頂點修改", "dlg.suggest_title": "建議 ROI", "dlg.suggest_fail": "未能產生建議 ROI，請手動描繪", "dlg.suggest_check": "建議 ROI 的形態不太合理（面積/實心度/貼邊），請拖動頂點或手動重畫後再計算"},
+    "en": {"tb.suggest": "Suggest ROI", "status.suggest_done": "Suggested ROI: {a} mm², max width ~{w} px; drag vertices to edit", "dlg.suggest_title": "Suggest ROI", "dlg.suggest_fail": "Could not generate a suggestion; please draw manually", "dlg.suggest_check": "The suggested ROI looks implausible (area/solidity/border); edit or redraw before computing"},
+    "fr": {"tb.suggest": "Suggérer ROI", "status.suggest_done": "ROI suggéré : {a} mm², largeur max ~{w} px ; déplacez les sommets pour ajuster", "dlg.suggest_title": "Suggérer ROI", "dlg.suggest_fail": "Impossible de générer une suggestion ; tracez manuellement", "dlg.suggest_check": "Le ROI suggéré semble peu plausible (aire/solidité/bord) ; ajustez ou redessinez avant de calculer"},
+    "ru": {"tb.suggest": "Предложить ROI", "status.suggest_done": "Предложен ROI: {a} мм², макс. ширина ~{w} px; вершины можно перетаскивать", "dlg.suggest_title": "Предложить ROI", "dlg.suggest_fail": "Не удалось построить ROI; обведите вручную", "dlg.suggest_check": "Предложенный ROI выглядит сомнительно (площадь/выпуклость/край); исправьте или перерисуйте"},
+    "ja": {"tb.suggest": "ROI を提案", "status.suggest_done": "推奨 ROI：面積 {a} mm²、最大幅 約 {w} px。頂点をドラッグして調整できます", "dlg.suggest_title": "ROI の提案", "dlg.suggest_fail": "提案を生成できませんでした。手動で描いてください", "dlg.suggest_check": "提案 ROI の形状が不自然です（面積/充填度/辺）。頂点を調整するか描き直してください"},
+    "ko": {"tb.suggest": "ROI 제안", "status.suggest_done": "제안 ROI: {a} mm², 최대 폭 ~{w} px; 꼭짓점을 드래그해 수정하세요", "dlg.suggest_title": "ROI 제안", "dlg.suggest_fail": "제안을 생성하지 못했습니다. 직접 그려 주세요", "dlg.suggest_check": "제안 ROI 형태가 부적절합니다(면적/충실도/가장자리). 수정하거나 다시 그린 뒤 계산하세요"},
+}
+for _lang, _kv in _EXTRA_AUTOROI.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.5.1 追加：建议 ROI 下拉菜单
+# ---------------------------------------------------------------------------
+_EXTRA_SUGGEST_MENU = {
+    "zh_CN": {"tb.suggest": "建议 ROI ▾", "tb.suggest_run": "生成建议 ROI", "tb.suggest_undo": "撤销建议", "status.suggest_undone": "已撤销建议，恢复原 ROI", "status.suggest_none": "没有可撤销的建议"},
+    "zh_TW": {"tb.suggest": "建議 ROI ▾", "tb.suggest_run": "產生建議 ROI", "tb.suggest_undo": "復原建議", "status.suggest_undone": "已復原建議，恢復原 ROI", "status.suggest_none": "沒有可復原的建議"},
+    "en": {"tb.suggest": "Suggest ROI ▾", "tb.suggest_run": "Generate suggested ROI", "tb.suggest_undo": "Undo suggestion", "status.suggest_undone": "Suggestion undone; previous ROI restored", "status.suggest_none": "No suggestion to undo"},
+    "fr": {"tb.suggest": "Suggérer ROI ▾", "tb.suggest_run": "Générer un ROI suggéré", "tb.suggest_undo": "Annuler la suggestion", "status.suggest_undone": "Suggestion annulée ; ROI précédent restauré", "status.suggest_none": "Aucune suggestion à annuler"},
+    "ru": {"tb.suggest": "Предложить ROI ▾", "tb.suggest_run": "Построить предложенный ROI", "tb.suggest_undo": "Отменить предложение", "status.suggest_undone": "Предложение отменено; прежний ROI восстановлен", "status.suggest_none": "Нет предложения для отмены"},
+    "ja": {"tb.suggest": "ROI を提案 ▾", "tb.suggest_run": "推奨 ROI を生成", "tb.suggest_undo": "提案を元に戻す", "status.suggest_undone": "提案を取り消し、元の ROI に戻しました", "status.suggest_none": "取り消す提案がありません"},
+    "ko": {"tb.suggest": "ROI 제안 ▾", "tb.suggest_run": "제안 ROI 생성", "tb.suggest_undo": "제안 취소", "status.suggest_undone": "제안을 취소하고 이전 ROI로 복구했습니다", "status.suggest_none": "취소할 제안이 없습니다"},
+}
+for _lang, _kv in _EXTRA_SUGGEST_MENU.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.6 追加：流程指引与逐张保存
+# ---------------------------------------------------------------------------
+_EXTRA_GUIDE = {
+    "zh_CN": {"guide.open": "① 打开图像或文件夹", "guide.roi": "② 勾画 ROI，或点「建议 ROI」", "guide.light": "③ 点浅染参考 1–3 处", "guide.dark": "④ 点深染参考 1–3 处", "guide.compute": "⑤ 点「计算」", "guide.save": "⑥ 点「保存并下一张」",
+              "dlg.need_light": "还差浅染参考点：已切换到「浅染参考」模式，请在浅色组织上点 1–3 处。", "dlg.need_dark": "还差深染参考点：已切换到「深染参考」模式，请在深色斑块上点 1–3 处。", "dlg.guide_title": "还差一步",
+              "dlg.output_dir": "选择逐张保存目录", "dlg.save_failed": "保存失败：{e}", "status.saved_to": "已保存到：{p}", "status.output_cancelled": "未选择输出目录，本次未保存", "status.last_image": "已是最后一张", "status.first_image": "已是第一张",
+              "menu.file.output_dir": "设置输出目录…", "param.output_dir": "输出目录", "param.browse": "浏览…", "param.save_overlay": "保存叠加图", "param.save_masks": "保存掩膜", "param.save_annot": "保存标注与参数 JSON"},
+    "zh_TW": {"guide.open": "① 開啟影像或資料夾", "guide.roi": "② 描繪 ROI，或點「建議 ROI」", "guide.light": "③ 點淡染參考 1–3 處", "guide.dark": "④ 點濃染參考 1–3 處", "guide.compute": "⑤ 點「計算」", "guide.save": "⑥ 點「儲存並下一張」",
+              "dlg.need_light": "還差淡染參考點：已切換到「淡染參考」模式，請在淡色組織上點 1–3 處。", "dlg.need_dark": "還差濃染參考點：已切換到「濃染參考」模式，請在深色斑塊上點 1–3 處。", "dlg.guide_title": "還差一步",
+              "dlg.output_dir": "選擇逐張儲存資料夾", "dlg.save_failed": "儲存失敗：{e}", "status.saved_to": "已儲存到：{p}", "status.output_cancelled": "未選擇輸出資料夾，本次未儲存", "status.last_image": "已是最後一張", "status.first_image": "已是第一張",
+              "menu.file.output_dir": "設定輸出資料夾…", "param.output_dir": "輸出資料夾", "param.browse": "瀏覽…", "param.save_overlay": "儲存疊加圖", "param.save_masks": "儲存遮罩", "param.save_annot": "儲存標註與參數 JSON"},
+    "en": {"guide.open": "① Open an image or folder", "guide.roi": "② Draw the ROI, or click Suggest ROI", "guide.light": "③ Mark 1–3 light references", "guide.dark": "④ Mark 1–3 dark references", "guide.compute": "⑤ Click Compute", "guide.save": "⑥ Click Save & Next",
+           "dlg.need_light": "Light reference missing: switched to Light Reference mode; click 1–3 pale areas.", "dlg.need_dark": "Dark reference missing: switched to Dark Reference mode; click 1–3 dark plaques.", "dlg.guide_title": "One more step",
+           "dlg.output_dir": "Choose the per-image output folder", "dlg.save_failed": "Save failed: {e}", "status.saved_to": "Saved to: {p}", "status.output_cancelled": "No output folder selected; nothing saved", "status.last_image": "Already at the last image", "status.first_image": "Already at the first image",
+           "menu.file.output_dir": "Set Output Folder…", "param.output_dir": "Output folder", "param.browse": "Browse…", "param.save_overlay": "Save overlays", "param.save_masks": "Save masks", "param.save_annot": "Save annotation & params JSON"},
+    "fr": {"guide.open": "① Ouvrez une image ou un dossier", "guide.roi": "② Tracez la ROI, ou cliquez Suggérer ROI", "guide.light": "③ Marquez 1–3 références claires", "guide.dark": "④ Marquez 1–3 références sombres", "guide.compute": "⑤ Cliquez Calculer", "guide.save": "⑥ Cliquez Enregistrer et suivant",
+           "dlg.need_light": "Référence claire manquante : mode Référence claire activé ; cliquez 1–3 zones pâles.", "dlg.need_dark": "Référence sombre manquante : mode Référence sombre activé ; cliquez 1–3 plaques sombres.", "dlg.guide_title": "Encore une étape",
+           "dlg.output_dir": "Choisir le dossier de sortie", "dlg.save_failed": "Échec de l'enregistrement : {e}", "status.saved_to": "Enregistré dans : {p}", "status.output_cancelled": "Aucun dossier sélectionné ; rien n'a été enregistré", "status.last_image": "Déjà à la dernière image", "status.first_image": "Déjà à la première image",
+           "menu.file.output_dir": "Définir le dossier de sortie…", "param.output_dir": "Dossier de sortie", "param.browse": "Parcourir…", "param.save_overlay": "Enregistrer les superpositions", "param.save_masks": "Enregistrer les masques", "param.save_annot": "Enregistrer l'annotation et les paramètres JSON"},
+    "ru": {"guide.open": "① Откройте изображение или папку", "guide.roi": "② Обведите ROI или нажмите «Предложить ROI»", "guide.light": "③ Отметьте 1–3 светлых эталона", "guide.dark": "④ Отметьте 1–3 тёмных эталона", "guide.compute": "⑤ Нажмите «Рассчитать»", "guide.save": "⑥ Нажмите «Сохранить и далее»",
+           "dlg.need_light": "Не хватает светлого эталона: включён режим «Светлый эталон»; отметьте 1–3 бледных участка.", "dlg.need_dark": "Не хватает тёмного эталона: включён режим «Тёмный эталон»; отметьте 1–3 тёмные бляшки.", "dlg.guide_title": "Ещё один шаг",
+           "dlg.output_dir": "Выберите папку для сохранения", "dlg.save_failed": "Ошибка сохранения: {e}", "status.saved_to": "Сохранено в: {p}", "status.output_cancelled": "Папка не выбрана; сохранение отменено", "status.last_image": "Это последнее изображение", "status.first_image": "Это первое изображение",
+           "menu.file.output_dir": "Задать папку вывода…", "param.output_dir": "Папка вывода", "param.browse": "Обзор…", "param.save_overlay": "Сохранять наложения", "param.save_masks": "Сохранять маски", "param.save_annot": "Сохранять разметку и параметры JSON"},
+    "ja": {"guide.open": "① 画像またはフォルダーを開く", "guide.roi": "② ROI を描く、または「ROI を提案」", "guide.light": "③ 淡染基準を 1–3 か所", "guide.dark": "④ 濃染基準を 1–3 か所", "guide.compute": "⑤ 「計算」を押す", "guide.save": "⑥ 「保存して次へ」を押す",
+           "dlg.need_light": "淡染基準が未設定です。「淡染基準」モードに切り替えました。淡い組織を 1–3 か所クリックしてください。", "dlg.need_dark": "濃染基準が未設定です。「濃染基準」モードに切り替えました。濃い斑塊を 1–3 か所クリックしてください。", "dlg.guide_title": "あと 1 ステップ",
+           "dlg.output_dir": "保存先フォルダーを選択", "dlg.save_failed": "保存に失敗しました：{e}", "status.saved_to": "保存先：{p}", "status.output_cancelled": "保存先が未選択のため保存しませんでした", "status.last_image": "最後の画像です", "status.first_image": "最初の画像です",
+           "menu.file.output_dir": "出力フォルダーを設定…", "param.output_dir": "出力フォルダー", "param.browse": "参照…", "param.save_overlay": "重ね合わせ画像を保存", "param.save_masks": "マスクを保存", "param.save_annot": "注釈とパラメータ JSON を保存"},
+    "ko": {"guide.open": "① 이미지 또는 폴더 열기", "guide.roi": "② ROI 그리기 또는 'ROI 제안'", "guide.light": "③ 연한 기준 1–3곳", "guide.dark": "④ 진한 기준 1–3곳", "guide.compute": "⑤ '계산' 클릭", "guide.save": "⑥ '저장 후 다음' 클릭",
+           "dlg.need_light": "연한 기준이 없습니다. '연한 기준' 모드로 전환했습니다. 연한 조직을 1–3곳 클릭하세요.", "dlg.need_dark": "진한 기준이 없습니다. '진한 기준' 모드로 전환했습니다. 진한 반점을 1–3곳 클릭하세요.", "dlg.guide_title": "한 단계 남았습니다",
+           "dlg.output_dir": "저장 폴더 선택", "dlg.save_failed": "저장 실패: {e}", "status.saved_to": "저장 위치: {p}", "status.output_cancelled": "출력 폴더를 선택하지 않아 저장하지 않았습니다", "status.last_image": "마지막 이미지입니다", "status.first_image": "첫 이미지입니다",
+           "menu.file.output_dir": "출력 폴더 설정…", "param.output_dir": "출력 폴더", "param.browse": "찾아보기…", "param.save_overlay": "오버레이 저장", "param.save_masks": "마스크 저장", "param.save_annot": "주석 및 매개변수 JSON 저장"},
+}
+for _lang, _kv in _EXTRA_GUIDE.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.7 追加：返回修改、参考点指引、阈值位置
+# ---------------------------------------------------------------------------
+_EXTRA_EDIT = {
+    "zh_CN": {
+        "menu.help.refs": "参考点怎么选", "tb.back_edit": "返回修改",
+        "param.threshold": "阈值位置（0=浅，1=深）",
+        "param.threshold_note": "0.5=两参考中点；调小更宽松（深染更多），调大更严格（深染更少）。报告时请注明。",
+        "status.no_result": "当前没有计算结果", "status.back_edit": "已返回编辑：可调整参考点或阈值后重新计算",
+        "dlg.ref_help_title": "参考点怎么选",
+        "res.hint": "若仍有深染漏标：确认深染参考选在最深处；可增加 1–2 个深染参考点，或适当减小阈值位置（更宽松）后重算。",
+        "ref_help.text": """【浅染参考怎么点】
+选层内染色最浅、结构最均匀的神经毡；避开白质边缘、切片折叠、刀痕、空白与染料沉淀。在颗粒层的上、中、下不同位置点 1–3 处，不要都挤在一处。
+
+【深染参考怎么点】
+选颜色最深、颗粒细胞最密集的区域；避开染料沉淀、折叠重叠、刀痕等“假深染”。同样在层的不同位置点 1–3 处。
+
+【点错了怎么办】
+右键单击：撤销当前模式下最后一个点。
+「返回修改」：计算后可回到编辑状态，调整参考点或阈值再算。
+参考点改动后必须重新点「计算」。
+
+【仍有深染没被标记】
+先确认深染参考点是否选在真正最深、最密集处；可增加 1–2 个深染参考点；或在「参数」页把「阈值位置」从 0.5 略微调小（更宽松），再重算。调参后请在报告中注明阈值位置。""",
+    },
+    "zh_TW": {
+        "menu.help.refs": "參考點怎麼選", "tb.back_edit": "返回修改",
+        "param.threshold": "閾值位置（0=淡，1=深）",
+        "param.threshold_note": "0.5=兩參考中點；調小較寬鬆（濃染更多），調大較嚴格（濃染更少）。報告時請註明。",
+        "status.no_result": "目前沒有計算結果", "status.back_edit": "已返回編輯：可調整參考點或閾值後重新計算",
+        "dlg.ref_help_title": "參考點怎麼選",
+        "res.hint": "若仍有濃染漏標：確認濃染參考選在最深處；可增加 1–2 個濃染參考點，或適當減小閾值位置（更寬鬆）後重算。",
+        "ref_help.text": """【淡染參考怎麼點】
+選層內染色最淡、結構最均勻的神經氈；避開白質邊緣、切片摺疊、刀痕、空白與染料沉澱。在顆粒層的上、中、下不同位置點 1–3 處。
+
+【濃染參考怎麼點】
+選顏色最深、顆粒細胞最密集的區域；避開染料沉澱、摺疊重疊、刀痕等「假濃染」。同樣在層的不同位置點 1–3 處。
+
+【點錯了怎麼辦】
+右鍵單擊：復原目前模式下最後一個點。
+「返回修改」：計算後可回到編輯狀態，調整參考點或閾值再算。
+參考點變更後必須重新點「計算」。
+
+【仍有濃染沒被標記】
+先確認濃染參考點是否選在真正最深、最密集處；可增加 1–2 個濃染參考點；或在「參數」頁把「閾值位置」從 0.5 略微調小（更寬鬆），再重算。調參後請在報告中註明閾值位置。""",
+    },
+    "en": {
+        "menu.help.refs": "Choosing Reference Points", "tb.back_edit": "Back to Edit",
+        "param.threshold": "Threshold position (0=light, 1=dark)",
+        "param.threshold_note": "0.5 = midpoint; smaller is more permissive (more dark area), larger is stricter (less dark area). Report the value.",
+        "status.no_result": "No computed result", "status.back_edit": "Back to editing: adjust references or threshold, then recompute",
+        "dlg.ref_help_title": "Choosing Reference Points",
+        "res.hint": "If some dark areas are still missed: make sure the dark reference is at the darkest valid region; add 1-2 dark references, or slightly decrease the threshold position (more permissive) and recompute.",
+        "ref_help.text": """[Light reference]
+Pick the palest, most uniform neuropil inside the layer. Avoid white-matter edges, folds, knife marks, blank areas and dye precipitate. Mark 1-3 points at different positions (upper/middle/lower part of the layer).
+
+[Dark reference]
+Pick the darkest, most cell-dense region. Avoid dye precipitate, folded overlaps and knife marks that mimic dark staining. Mark 1-3 points at different positions.
+
+[Fixing mistakes]
+Right-click: remove the last point in the current mode.
+Back to Edit: after computing, return to editing and adjust references or threshold.
+Always recompute after changing references.
+
+[Still missing dark areas]
+Check that the dark reference sits at the truly darkest region; add 1-2 dark references; or slightly decrease the threshold position in Parameters, then recompute. Report the threshold position.""",
+    },
+    "fr": {
+        "menu.help.refs": "Choisir les références", "tb.back_edit": "Retour à l'édition",
+        "param.threshold": "Position du seuil (0=clair, 1=sombre)",
+        "param.threshold_note": "0,5 = milieu ; plus petit = plus permissif (plus d'aire sombre), plus grand = plus strict (moins d'aire sombre). À indiquer dans le rapport.",
+        "status.no_result": "Aucun résultat calculé", "status.back_edit": "Retour à l'édition : ajustez les références ou le seuil puis recalculez",
+        "dlg.ref_help_title": "Choisir les points de référence",
+        "res.hint": "Si des zones sombres restent non marquées : vérifiez que la référence sombre est au point le plus sombre ; ajoutez 1-2 références sombres ou diminuez légèrement la position du seuil (plus permissif) puis recalculez.",
+        "ref_help.text": """[Référence claire]
+Choisissez le neuropile le plus pâle et le plus uniforme de la couche. Évitez les bords de substance blanche, les plis, les marques de lame, les zones vides et le précipité de colorant. Marquez 1-3 points répartis dans la couche.
+
+[Référence sombre]
+Choisissez la zone la plus sombre et la plus dense en cellules. Évitez le précipité, les chevauchements de plis et les marques de lame. Marquez 1-3 points répartis.
+
+[Corriger]
+Clic droit : supprime le dernier point du mode courant.
+Retour à l'édition : après le calcul, revenez modifier les références ou le seuil.
+Recalculez toujours après modification.
+
+[Zones sombres manquantes]
+Vérifiez que la référence sombre est au point le plus sombre ; ajoutez 1-2 références sombres ; ou diminuez légèrement la position du seuil, puis recalculez. Indiquez la valeur du seuil.""",
+    },
+    "ru": {
+        "menu.help.refs": "Как выбирать эталоны", "tb.back_edit": "Вернуться к правке",
+        "param.threshold": "Положение порога (0=светлый, 1=тёмный)",
+        "param.threshold_note": "0,5 = середина; меньше — мягче (больше тёмной площади), больше — строже (меньше тёмной площади). Укажите значение в отчёте.",
+        "status.no_result": "Нет результата расчёта", "status.back_edit": "Возврат к правке: измените эталоны или порог и пересчитайте",
+        "dlg.ref_help_title": "Как выбирать эталоны",
+        "res.hint": "Если часть тёмных участков не отмечена: проверьте, что тёмный эталон стоит в самом тёмном месте; добавьте 1-2 тёмных эталона или немного уменьшите положение порога (мягче) и пересчитайте.",
+        "ref_help.text": """[Светлый эталон]
+Выберите самый бледный и однородный нейропиль внутри слоя. Избегайте краёв белого вещества, складок, следов ножа, пустот и осадка красителя. Отметьте 1-3 точки в разных частях слоя.
+
+[Тёмный эталон]
+Выберите самое тёмное и плотное по клеткам место. Избегайте осадка красителя, наложений складок и следов ножа. Отметьте 1-3 точки в разных частях.
+
+[Если ошиблись]
+Правая кнопка — удалить последнюю точку в текущем режиме.
+«Вернуться к правке» — после расчёта вернуться и изменить эталоны или порог.
+После изменения эталонов обязательно пересчитайте.
+
+[Тёмные участки не отмечены]
+Проверьте, что тёмный эталон стоит в самом тёмном месте; добавьте 1-2 тёмных эталона; или немного уменьшите положение порога и пересчитайте. Укажите положение порога в отчёте.""",
+    },
+    "ja": {
+        "menu.help.refs": "基準点の選び方", "tb.back_edit": "編集に戻る",
+        "param.threshold": "閾値位置（0=淡、1=濃）",
+        "param.threshold_note": "0.5=中点。小さくすると寛容（濃染が増える）、大きくすると厳格（濃染が減る）。報告時に明記してください。",
+        "status.no_result": "計算結果がありません", "status.back_edit": "編集に戻りました。基準点や閾値を調整して再計算してください",
+        "dlg.ref_help_title": "基準点の選び方",
+        "res.hint": "濃染の未検出が残る場合：濃染基準が最も濃い場所にあるか確認し、濃染基準を 1-2 か所追加するか、閾値位置を少し小さくして（寛容）再計算してください。",
+        "ref_help.text": """【淡染基準】
+層内で最も淡く均一な神経網を選びます。白質の辺縁、切片の折れ、刀痕、空白、色素沈着は避けます。層の上・中・下の異なる位置に 1-3 か所。
+
+【濃染基準】
+最も濃く、顆粒細胞が密集する領域を選びます。色素沈着、折れ重なり、刀痕などの「偽の濃染」は避けます。同様に異なる位置に 1-3 か所。
+
+【間違えたとき】
+右クリック：現在のモードの最後の点を取り消します。
+「編集に戻る」：計算後に編集へ戻り、基準点や閾値を調整できます。
+基準点を変えたら必ず再計算してください。
+
+【濃染が未検出のとき】
+濃染基準が本当に最も濃い場所にあるか確認し、濃染基準を 1-2 か所追加するか、パラメータの「閾値位置」を少し小さくして再計算します。閾値位置は報告に明記してください。""",
+    },
+    "ko": {
+        "menu.help.refs": "기준점 선택 방법", "tb.back_edit": "편집으로 돌아가기",
+        "param.threshold": "임계값 위치(0=연함, 1=진함)",
+        "param.threshold_note": "0.5=중점; 작으면 관대(진한 영역 증가), 크면 엄격(진한 영역 감소). 보고서에 값을 명시하세요.",
+        "status.no_result": "계산 결과가 없습니다", "status.back_edit": "편집으로 돌아왔습니다. 기준점이나 임계값을 조정한 뒤 다시 계산하세요",
+        "dlg.ref_help_title": "기준점 선택 방법",
+        "res.hint": "진한 영역이 일부 누락되면: 진한 기준이 가장 진한 곳에 있는지 확인하고, 진한 기준을 1-2곳 추가하거나 임계값 위치를 조금 낮춰(관대) 다시 계산하세요.",
+        "ref_help.text": """[연한 기준]
+층 내에서 가장 연하고 균일한 신경망을 선택합니다. 백질 가장자리, 절편 주름, 칼자국, 빈 영역, 염료 침전은 피합니다. 층의 위·중간·아래에 1-3곳 표시합니다.
+
+[진한 기준]
+가장 진하고 과립세포가 밀집한 영역을 선택합니다. 염료 침전, 겹친 주름, 칼자국 같은 '가짜 진함'은 피합니다. 마찬가지로 여러 위치에 1-3곳 표시합니다.
+
+[잘못 찍었을 때]
+오른쪽 클릭: 현재 모드의 마지막 점을 취소합니다.
+'편집으로 돌아가기': 계산 후 편집 상태로 돌아가 기준점이나 임계값을 조정합니다.
+기준점을 바꾸면 반드시 다시 계산하세요.
+
+[진한 영역이 누락될 때]
+진한 기준이 정말 가장 진한 곳에 있는지 확인하고, 진한 기준을 1-2곳 추가하거나 매개변수의 '임계값 위치'를 조금 낮춰 다시 계산하세요. 임계값 위치를 보고서에 명시하세요.""",
+    },
+}
+for _lang, _kv in _EXTRA_EDIT.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.8 追加：伪影说明与自动剔除开关
+# ---------------------------------------------------------------------------
+_EXTRA_ARTIFACT = {
+    "zh_CN": {
+        "menu.help.artifacts": "候选斑块怎么剔除", "param.auto_reject": "自动剔除不合规候选（推荐）",
+        "param.auto_reject_note": "默认开：剔除 <12 µm² 的碎屑、贴 ROI 边缘的大斑块、过饱和沉淀、狭长刀痕。",
+        "param.show_reject": "显示被剔除的斑块（黄色）", "param.artifact_help": "候选怎么剔除？",
+        "dlg.artifact_title": "候选斑块怎么剔除",
+        "res.artifact_line": "被剔除候选：{p}%（{n} 个斑块）", "res.reject_state": "自动剔除",
+        "res.reject_on": "开", "res.reject_off": "关（保留全部候选）",
+        "res.reject_note": "黄色为被剔除的候选：勾选「显示被剔除的斑块」可查看；若像真实细胞，可关闭自动剔除或调低最小面积。",
+        "artifact_help.text": """【软件把什么剔除】
+过去把这类斑块统称“伪影”；其中可能包含小尼氏体或细胞核，也可能是碎屑、沉淀或刀痕。软件只按规则筛选，不判断生物学身份。
+候选深染斑块（阈值 τ 以下的连通域）按四条规则筛选：
+
+1. 面积 < 12 µm²（约 48 像素）
+   小于一个完整颗粒细胞胞体。多为碎屑、染料颗粒、切片碎片或噪声。
+   单个细胞核若没有胞质，也不构成完整的深染神经元，默认剔除。
+   若你的目标包含细胞核计数，请关闭自动剔除或把最小面积调低到 6–8 µm²。
+
+2. 贴 ROI 边界 > 60% 且面积 > 200 µm²
+   多为切片折叠、刀痕、组织边缘的挤压带。注意“边界”指 ROI 边界，不是图像边缘。
+
+3. 过饱和（R ≤ 2 的像素 > 50%）
+   多为染料沉淀、过染或曝光过度。
+
+4. 长宽比 > 8 且实心度 < 0.5
+   多为刀痕、裂隙、毛发、细长条纹。
+
+【为什么默认自动剔除】
+这些结构不是神经元，计入会虚增深染面积；剔除后更接近“层内深染神经组织”的量。
+
+【什么时候关闭】
+- 目标包含小细胞核或散在暗细胞计数；
+- 切片薄，深染细胞被切成小碎片；
+- 想看“未剔除”的原始上限，用于敏感性分析。
+关闭后伪影记为 0%，结果通常偏高，报告中要注明。
+
+【怎么核对】
+结果页给出被剔除比例与斑块数；勾选「显示被剔除的斑块」，黄色即被剔除部分。
+若黄色像真实深染细胞，关闭自动剔除或调低最小面积后重算。""",
+    },
+    "zh_TW": {
+        "menu.help.artifacts": "偽影怎麼判定", "param.auto_reject": "自動剔除偽影（建議）",
+        "param.auto_reject_note": "預設開：剔除 <12 µm² 的碎屑、貼 ROI 邊緣的大斑塊、過飽和沉澱、狹長刀痕。",
+        "param.show_reject": "顯示被剔除的斑塊（黃色）", "param.artifact_help": "偽影怎麼判定？",
+        "dlg.artifact_title": "偽影怎麼判定",
+        "res.artifact_line": "偽影：{p}%（{n} 個斑塊）", "res.reject_state": "自動剔除",
+        "res.reject_on": "開", "res.reject_off": "關（保留全部候選）",
+        "res.reject_note": "黃色為被剔除部分：勾選「顯示被剔除的斑塊」可查看；若像真實細胞，可關閉自動剔除或調低最小面積。",
+        "artifact_help.text": """【軟體把什麼判為偽影】
+候選深染斑塊（閾值 τ 以下的連通域）按四條規則篩選：
+
+1. 面積 < 12 µm²（約 48 像素）
+   小於一個完整顆粒細胞胞體。多為碎屑、染料顆粒、切片碎片或雜訊。
+   單一細胞核若沒有胞質，也不構成完整的深染神經元，預設剔除。
+   若目標包含細胞核計數，請關閉自動剔除或把最小面積調低到 6–8 µm²。
+
+2. 貼 ROI 邊界 > 60% 且面積 > 200 µm²
+   多為切片摺疊、刀痕、組織邊緣的擠壓帶。注意「邊界」指 ROI 邊界，不是影像邊緣。
+
+3. 過飽和（R ≤ 2 的像素 > 50%）
+   多為染料沉澱、過染或曝光過度。
+
+4. 長寬比 > 8 且實心度 < 0.5
+   多為刀痕、裂隙、毛髮、細長條紋。
+
+【為什麼預設自動剔除】
+這些結構不是神經元，計入會虛增深染面積；剔除後更接近「層內深染神經組織」的量。
+
+【什麼時候關閉】
+- 目標包含小細胞核或散在暗細胞計數；
+- 切片薄，深染細胞被切成小碎片；
+- 想看「未剔除」的原始上限，用於敏感性分析。
+關閉後偽影記為 0%，結果通常偏高，報告中要註明。
+
+【怎麼核對】
+結果頁給出被剔除比例與斑塊數；勾選「顯示被剔除的斑塊」，黃色即被剔除部分。
+若黃色像真實深染細胞，關閉自動剔除或調低最小面積後重算。""",
+    },
+    "en": {
+        "menu.help.artifacts": "How Candidates Are Rejected", "param.auto_reject": "Auto-reject non-conforming candidates (recommended)",
+        "param.auto_reject_note": "On by default: removes specks <12 µm², large border-touching plaques, saturated precipitate and elongated knife marks.",
+        "param.show_reject": "Show rejected plaques (yellow)", "param.artifact_help": "How are candidates rejected?",
+        "dlg.artifact_title": "How Candidates Are Rejected",
+        "res.artifact_line": "Rejected candidates: {p}% ({n} plaques)", "res.reject_state": "Auto-reject",
+        "res.reject_on": "on", "res.reject_off": "off (all candidates kept)",
+        "res.reject_note": "Yellow shows rejected parts: tick 'Show rejected plaques'. If they look like real cells, turn off auto-reject or lower the minimum area.",
+        "artifact_help.text": """[What the software rejects]
+Candidate dark plaques (connected components below tau) pass four rules:
+
+1. Area < 12 µm² (~48 px)
+   Smaller than a complete granule cell soma. Usually debris, dye particles, section fragments or noise.
+   A bare nucleus without cytoplasm is not a complete dark neuron and is rejected by default.
+   If you need nuclear counts, turn off auto-reject or lower the minimum area to 6-8 µm².
+
+2. Border fraction > 60% and area > 200 µm²
+   Usually folds, knife marks or compressed tissue at the ROI edge. 'Border' means the ROI boundary, not the image edge.
+
+3. Saturated (R <= 2 in > 50% of pixels)
+   Usually dye precipitate, overstaining or overexposure.
+
+4. Aspect ratio > 8 and solidity < 0.5
+   Usually knife marks, cracks, hairs or thin streaks.
+
+[Why auto-reject by default]
+These structures are not neurons; including them inflates the dark area. Rejection brings the value closer to 'dark neural tissue within the layer'.
+
+[When to turn it off]
+- Your target includes small nuclei or scattered dark cells;
+- Sections are thin and dark cells are cut into small fragments;
+- You want the un-rejected upper bound for sensitivity analysis.
+With rejection off, artifacts are reported as 0% and values are usually higher; state this in the report.
+
+[How to check]
+The results panel reports the rejected fraction and plaque count. Tick 'Show rejected plaques'; yellow marks what was removed.
+If yellow looks like real dark cells, turn off auto-reject or lower the minimum area and recompute.""",
+    },
+    "fr": {
+        "menu.help.artifacts": "Comment les candidats sont rejetés", "param.auto_reject": "Rejeter les candidats non conformes (recommandé)",
+        "param.auto_reject_note": "Activé par défaut : supprime les débris <12 µm², les gros blocs au bord du ROI, le précipité saturé et les marques de lame allongées.",
+        "param.show_reject": "Afficher les blocs rejetés (jaune)", "param.artifact_help": "Comment les candidats sont-ils rejetés ?",
+        "dlg.artifact_title": "Comment les candidats sont rejetés",
+        "res.artifact_line": "Candidats rejetés : {p}% ({n} blocs)", "res.reject_state": "Rejet automatique",
+        "res.reject_on": "activé", "res.reject_off": "désactivé (tous les candidats conservés)",
+        "res.reject_note": "Le jaune montre les parties rejetées : cochez « Afficher les blocs rejetés ». Si elles ressemblent à de vraies cellules, désactivez le rejet ou réduisez l'aire minimale.",
+        "artifact_help.text": """[Ce que le logiciel rejette]
+Les blocs sombres candidats (composantes connexes sous tau) passent quatre règles :
+
+1. Aire < 12 µm² (~48 px)
+   Plus petit qu'un soma de cellule granulaire complet. Généralement débris, particules de colorant, fragments ou bruit.
+   Un noyau isolé sans cytoplasme n'est pas un neurone sombre complet et est rejeté par défaut.
+   Pour compter les noyaux, désactivez le rejet ou abaissez l'aire minimale à 6-8 µm².
+
+2. Bord du ROI > 60 % et aire > 200 µm²
+   Généralement plis, marques de lame ou tissu comprimé au bord du ROI (pas le bord de l'image).
+
+3. Saturation (R <= 2 sur > 50 % des pixels)
+   Généralement précipité de colorant, surcoloration ou surexposition.
+
+4. Élongation > 8 et solidité < 0,5
+   Généralement marques de lame, fissures, poils ou stries fines.
+
+[Pourquoi rejeter par défaut]
+Ces structures ne sont pas des neurones ; les inclure gonfle l'aire sombre.
+
+[Quand désactiver]
+- Cible incluant noyaux ou cellules sombres dispersées ;
+- Coupes fines avec cellules fragmentées ;
+- Besoin de la borne supérieure non filtrée pour une analyse de sensibilité.
+Sans rejet, les artefacts valent 0 % et les valeurs sont plus élevées ; à indiquer dans le rapport.
+
+[Vérification]
+Le panneau de résultats donne la fraction et le nombre de blocs rejetés. Cochez « Afficher les blocs rejetés » ; le jaune montre ce qui a été retiré.""",
+    },
+    "ru": {
+        "menu.help.artifacts": "Как отсеиваются кандидаты", "param.auto_reject": "Автоотсев несоответствующих кандидатов (рекомендуется)",
+        "param.auto_reject_note": "Включено: удаляются частицы <12 µm², крупные приграничные бляшки, насыщенный осадок и вытянутые следы ножа.",
+        "param.show_reject": "Показывать отсеянные бляшки (жёлтым)", "param.artifact_help": "Как отсеиваются кандидаты?",
+        "dlg.artifact_title": "Как отсеиваются кандидаты",
+        "res.artifact_line": "Отсеянные кандидаты: {p}% ({n} бляшек)", "res.reject_state": "Автоотсев",
+        "res.reject_on": "вкл.", "res.reject_off": "выкл. (все кандидаты сохранены)",
+        "res.reject_note": "Жёлтым показаны отсеянные части: включите «Показывать отсеянные бляшки». Если они похожи на реальные клетки, отключите автоотсев или уменьшите минимальную площадь.",
+        "artifact_help.text": """[Что отсеивается]
+Кандидатные тёмные бляшки (связные компоненты ниже tau) проверяются по четырём правилам:
+
+1. Площадь < 12 µm² (~48 px)
+   Меньше тела целой зернистой клетки. Обычно мусор, частицы красителя, фрагменты среза или шум.
+   Голое ядро без цитоплазмы не является целым тёмным нейроном и по умолчанию отсеивается.
+   Для подсчёта ядер отключите автоотсев или уменьшите минимальную площадь до 6-8 µm².
+
+2. Доля у границы ROI > 60% и площадь > 200 µm²
+   Обычно складки, следы ножа или сжатая ткань у края ROI (не края изображения).
+
+3. Насыщение (R <= 2 более чем в 50% пикселей)
+   Обычно осадок красителя, перекрашивание или переэкспозиция.
+
+4. Вытянутость > 8 и заполненность < 0,5
+   Обычно следы ножа, трещины, волосы или тонкие полосы.
+
+[Почему включено по умолчанию]
+Это не нейроны; их включение завышает тёмную площадь.
+
+[Когда отключать]
+- Нужны ядра или рассеянные тёмные клетки;
+- Тонкие срезы, клетки фрагментированы;
+- Нужна верхняя оценка без фильтра для анализа чувствительности.
+Без отсева артефакты = 0%, значения обычно выше; укажите это в отчёте.
+
+[Как проверить]
+Панель результатов показывает долю и число отсеянных бляшек. Включите «Показывать отсеянные бляшки»; жёлтый — удалённые части.""",
+    },
+    "ja": {
+        "menu.help.artifacts": "候補の除去方法", "param.auto_reject": "基準外の候補を自動除去（推奨）",
+        "param.auto_reject_note": "既定でオン：<12 µm² の碎屑、ROI 辺縁の大きな斑塊、飽和した沈着、細長い刀痕を除去します。",
+        "param.show_reject": "除去された斑塊を表示（黄色）", "param.artifact_help": "候補はどう除去されますか？",
+        "dlg.artifact_title": "候補の除去方法",
+        "res.artifact_line": "除去候補：{p}%（{n} 個の斑塊）", "res.reject_state": "自動除去",
+        "res.reject_on": "オン", "res.reject_off": "オフ（全候補を保持）",
+        "res.reject_note": "黄色が除去部分です。「除去された斑塊を表示」をオンにすると確認できます。実際の細胞に見える場合は自動除去をオフにするか最小面積を下げてください。",
+        "artifact_help.text": """【何を偽影とするか】
+閾値 tau 以下の候補斑塊（連結成分）を 4 つの規則で判定します。
+
+1. 面積 < 12 µm²（約 48 px）
+   顆粒細胞の細胞体より小さい。多くは碎屑、色素粒子、切片片、ノイズ。
+   細胞質のない裸の核は完全な濃染ニューロンではないため既定で除去。
+   核を数える場合は自動除去をオフにするか、最小面積を 6-8 µm² に下げてください。
+
+2. ROI 辺縁 > 60% かつ面積 > 200 µm²
+   切片の折れ、刀痕、ROI 辺縁の圧迫帯。画像の辺縁ではありません。
+
+3. 飽和（R <= 2 の画素が 50% 超）
+   色素沈着、過染、露出過多。
+
+4. 長寬比 > 8 かつ充填度 < 0.5
+   刀痕、亀裂、毛、細い筋。
+
+【既定で自動除去する理由】
+これらはニューロンではなく、含めると濃染面積を過大にします。
+
+【オフにする場合】
+- 小さな核や散在する暗細胞を数える；
+- 薄い切片で濃染細胞が断片化している；
+- 未除去の上限を感度分析に使う。
+オフでは偽影 0%、値は高めになります。報告に明記してください。
+
+【確認方法】
+結果パネルに除去率と斑塊数が出ます。「除去された斑塊を表示」で黄色を確認できます。""",
+    },
+    "ko": {
+        "menu.help.artifacts": "후보 제거 방법", "param.auto_reject": "기준 외 후보 자동 제거(권장)",
+        "param.auto_reject_note": "기본 켜짐: <12 µm² 부스러기, ROI 가장자리의 큰 반점, 포화 침전, 길쭉한 칼자국을 제거합니다.",
+        "param.show_reject": "제거된 반점 표시(노란색)", "param.artifact_help": "후보는 어떻게 제거되나요?",
+        "dlg.artifact_title": "후보 제거 방법",
+        "res.artifact_line": "제거 후보: {p}% ({n}개 반점)", "res.reject_state": "자동 제거",
+        "res.reject_on": "켜짐", "res.reject_off": "꺼짐(모든 후보 유지)",
+        "res.reject_note": "노란색은 제거된 부분입니다. '제거된 반점 표시'를 켜면 확인할 수 있습니다. 실제 세포처럼 보이면 자동 제거를 끄거나 최소 면적을 낮추세요.",
+        "artifact_help.text": """[무엇을 인공물로 보는가]
+임계값 tau 이하의 후보 반점(연결 성분)을 네 가지 규칙으로 판정합니다.
+
+1. 면적 < 12 µm²(약 48 px)
+   완전한 과립세포 세포체보다 작음. 대부분 부스러기, 염료 입자, 절편 조각, 잡음.
+   세포질 없는 핵만으로는 완전한 진한 뉴런이 아니므로 기본 제거.
+   핵을 세려면 자동 제거를 끄거나 최소 면적을 6-8 µm²로 낮추세요.
+
+2. ROI 가장자리 비율 > 60% 및 면적 > 200 µm²
+   절편 주름, 칼자국, ROI 가장자리의 압박대. 이미지 가장자리가 아닙니다.
+
+3. 포화(R <= 2 화소가 50% 초과)
+   염료 침전, 과염색, 과노출.
+
+4. 종횡비 > 8 및 충실도 < 0.5
+   칼자국, 균열, 털, 가는 줄무늬.
+
+[기본 자동 제거 이유]
+이들은 뉴런이 아니며 포함하면 진한 면적이 과대평가됩니다.
+
+[끌 때]
+- 작은 핵이나 산재한 어두운 세포를 세는 경우;
+- 얇은 절편으로 세포가 조각난 경우;
+- 민감도 분석을 위해 미제거 상한이 필요한 경우.
+끄면 인공물 0%, 값은 대체로 높아집니다. 보고서에 명시하세요.
+
+[확인 방법]
+결과 패널에 제거 비율과 반점 수가 표시됩니다. '제거된 반점 표시'를 켜면 노란색으로 확인할 수 있습니다.""",
+    },
+}
+for _lang, _kv in _EXTRA_ARTIFACT.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.9 追加：伪影规则自定义、预设、右键拖动
+# ---------------------------------------------------------------------------
+_EXTRA_RULES = {
+    "zh_CN": {
+        "param.reject_rules": "候选剔除规则（可自定义）",
+        "param.rej_small": "按面积剔除：最小面积", "param.rej_border": "按贴边剔除：比例 >",
+        "param.rej_border_area": "面积 >", "param.rej_sat": "按过饱和剔除：像素比例 >",
+        "param.rej_shape": "按狭长剔除：长宽比 >", "param.rej_solidity": "实心度 <",
+        "param.preset_default": "恢复推荐值", "param.preset_conservative": "保守（少剔）",
+        "status.preset_default": "已恢复推荐伪影规则", "status.preset_conservative": "已应用保守规则（少剔）",
+        "artifact_help.custom": "所有规则都可在「输出」页自定义。若黄色像真实尼氏体或细胞核，优先用「保守（少剔）」预设，或把最小面积调到 6–8 µm²；仍被误删就关闭自动剔除。",
+        "res.reject_note": "黄色为被剔除的候选：若像真实尼氏体/细胞核，先用「保守（少剔）」或调低最小面积；仍误删就关闭自动剔除。",
+    },
+    "zh_TW": {
+        "param.reject_rules": "偽影規則（可自訂）",
+        "param.rej_small": "按面積剔除：最小面積", "param.rej_border": "按貼邊剔除：比例 >",
+        "param.rej_border_area": "面積 >", "param.rej_sat": "按過飽和剔除：像素比例 >",
+        "param.rej_shape": "按狹長剔除：長寬比 >", "param.rej_solidity": "實心度 <",
+        "param.preset_default": "恢復建議值", "param.preset_conservative": "保守（少剔）",
+        "status.preset_default": "已恢復建議偽影規則", "status.preset_conservative": "已套用保守規則（少剔）",
+        "artifact_help.custom": "所有規則都可在「輸出」頁自訂。若黃色像真實尼氏體或細胞核，優先使用「保守（少剔）」預設，或把最小面積調到 6–8 µm²；仍被誤刪就關閉自動剔除。",
+        "res.reject_note": "黃色為被剔除部分：若像真實尼氏體/細胞核，先用「保守（少剔）」或調低最小面積；仍誤刪就關閉自動剔除。",
+    },
+    "en": {
+        "param.reject_rules": "Candidate rejection rules (customisable)",
+        "param.rej_small": "Reject by area: min area", "param.rej_border": "Reject at border: fraction >",
+        "param.rej_border_area": "area >", "param.rej_sat": "Reject saturated: pixel fraction >",
+        "param.rej_shape": "Reject elongated: aspect >", "param.rej_solidity": "solidity <",
+        "param.preset_default": "Restore defaults", "param.preset_conservative": "Conservative (reject less)",
+        "status.preset_default": "Default artifact rules restored", "status.preset_conservative": "Conservative rules applied (reject less)",
+        "artifact_help.custom": "All rules can be customised on the Output tab. If yellow looks like real Nissl bodies or nuclei, try the Conservative preset or lower the minimum area to 6-8 um2; if still wrong, turn off auto-reject.",
+        "res.reject_note": "Yellow shows rejected parts: if they look like real Nissl bodies/nuclei, try Conservative or lower the minimum area; if still wrong, turn off auto-reject.",
+    },
+    "fr": {
+        "param.reject_rules": "Règles de rejet des candidats (personnalisables)",
+        "param.rej_small": "Rejeter par aire : aire min", "param.rej_border": "Rejeter au bord : fraction >",
+        "param.rej_border_area": "aire >", "param.rej_sat": "Rejeter la saturation : fraction de pixels >",
+        "param.rej_shape": "Rejeter l'élongation : rapport >", "param.rej_solidity": "solidité <",
+        "param.preset_default": "Valeurs par défaut", "param.preset_conservative": "Prudent (rejeter moins)",
+        "status.preset_default": "Règles par défaut restaurées", "status.preset_conservative": "Règles prudentes appliquées (rejeter moins)",
+        "artifact_help.custom": "Toutes les règles sont personnalisables dans l'onglet Sortie. Si le jaune ressemble à de vrais corps de Nissl ou noyaux, essayez le préréglage Prudent ou abaissez l'aire minimale à 6-8 um2 ; sinon désactivez le rejet automatique.",
+        "res.reject_note": "Le jaune montre les parties rejetées : si elles ressemblent à de vrais corps de Nissl/noyaux, essayez Prudent ou réduisez l'aire minimale ; sinon désactivez le rejet.",
+    },
+    "ru": {
+        "param.reject_rules": "Правила отсева кандидатов (настраиваемые)",
+        "param.rej_small": "Отсев по площади: мин. площадь", "param.rej_border": "Отсев у границы: доля >",
+        "param.rej_border_area": "площадь >", "param.rej_sat": "Отсев насыщения: доля пикселей >",
+        "param.rej_shape": "Отсев вытянутых: отношение >", "param.rej_solidity": "заполненность <",
+        "param.preset_default": "Вернуть рекомендации", "param.preset_conservative": "Осторожно (меньше отсева)",
+        "status.preset_default": "Рекомендуемые правила восстановлены", "status.preset_conservative": "Применены осторожные правила (меньше отсева)",
+        "artifact_help.custom": "Все правила настраиваются на вкладке «Вывод». Если жёлтое похоже на реальные тельца Ниссля или ядра, используйте пресет «Осторожно» или уменьшите минимальную площадь до 6-8 um2; если всё равно удаляется, отключите автоотсев.",
+        "res.reject_note": "Жёлтым показаны отсеянные части: если они похожи на реальные тельца Ниссля/ядра, используйте «Осторожно» или уменьшите минимальную площадь; иначе отключите автоотсев.",
+    },
+    "ja": {
+        "param.reject_rules": "候補除去ルール（カスタマイズ可）",
+        "param.rej_small": "面積で除去：最小面積", "param.rej_border": "辺縁で除去：割合 >",
+        "param.rej_border_area": "面積 >", "param.rej_sat": "飽和で除去：画素割合 >",
+        "param.rej_shape": "細長で除去：長寬比 >", "param.rej_solidity": "充填度 <",
+        "param.preset_default": "推奨値に戻す", "param.preset_conservative": "保守的（除去少なめ）",
+        "status.preset_default": "推奨の偽影ルールに戻しました", "status.preset_conservative": "保守的ルールを適用しました（除去少なめ）",
+        "artifact_help.custom": "すべてのルールは「出力」タブで変更できます。黄色が実際のニッスル体や核に見える場合は「保守的（除去少なめ）」を試すか、最小面積を 6-8 um2 に下げてください。それでも誤って除去される場合は自動除去をオフにしてください。",
+        "res.reject_note": "黄色は除去された部分です。実際のニッスル体/核に見える場合は「保守的」を試すか最小面積を下げ、それでも誤って除去される場合は自動除去をオフにしてください。",
+    },
+    "ko": {
+        "param.reject_rules": "후보 제거 규칙(사용자 설정)",
+        "param.rej_small": "면적으로 제거: 최소 면적", "param.rej_border": "가장자리로 제거: 비율 >",
+        "param.rej_border_area": "면적 >", "param.rej_sat": "포화로 제거: 화소 비율 >",
+        "param.rej_shape": "길쭉함으로 제거: 종횡비 >", "param.rej_solidity": "충실도 <",
+        "param.preset_default": "권장값 복원", "param.preset_conservative": "보수적(적게 제거)",
+        "status.preset_default": "권장 인공물 규칙으로 복원했습니다", "status.preset_conservative": "보수적 규칙을 적용했습니다(적게 제거)",
+        "artifact_help.custom": "모든 규칙은 '출력' 탭에서 변경할 수 있습니다. 노란색이 실제 니슬 소체나 핵처럼 보이면 '보수적(적게 제거)'을 사용하거나 최소 면적을 6-8 um2로 낮추세요. 그래도 잘못 제거되면 자동 제거를 끄세요.",
+        "res.reject_note": "노란색은 제거된 부분입니다. 실제 니슬 소체/핵처럼 보이면 '보수적'을 사용하거나 최소 면적을 낮추고, 그래도 잘못 제거되면 자동 제거를 끄세요.",
+    },
+}
+for _lang, _kv in _EXTRA_RULES.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.10 追加：参考点悬浮提示与更中性的“被剔除候选”措辞
+# ---------------------------------------------------------------------------
+_EXTRA_TIPS = {
+    "zh_CN": {
+        "tip.mode_roi": "勾画 ROI：沿颗粒层外缘点击，Enter 闭合；滚轮缩放，右键拖动平移",
+        "tip.mode_light": "浅染参考：不需要找最浅的；选层内较浅、均匀的神经毡 1–3 处即可",
+        "tip.mode_dark": "深染参考：滚轮放大、右键拖动，尽量圈出染色最深的一部分；若计算后深染面积明显偏多，可少标几个深染点（最少 1 个），直到与肉眼判断大致相符",
+        "tip.mode_pan": "浏览：左键拖动或按住右键拖动平移；滚轮缩放",
+    },
+    "zh_TW": {
+        "tip.mode_roi": "描繪 ROI：沿顆粒層外緣點擊，Enter 閉合；滾輪縮放，右鍵拖動平移",
+        "tip.mode_light": "淡染參考：不需要找最淡的；選層內較淡、均勻的神經氈 1–3 處即可",
+        "tip.mode_dark": "濃染參考：滾輪放大、右鍵拖動，盡量圈出染色最深的一部分；若計算後濃染面積明顯偏多，可少標幾個濃染點（最少 1 個），直到與肉眼判斷大致相符",
+        "tip.mode_pan": "瀏覽：左鍵拖動或按住右鍵拖動平移；滾輪縮放",
+    },
+    "en": {
+        "tip.mode_roi": "Draw ROI: click along the granule layer, press Enter to close; wheel to zoom, right-drag to pan",
+        "tip.mode_light": "Light reference: no need to find the palest area; mark 1-3 moderately pale, uniform neuropil regions",
+        "tip.mode_dark": "Dark reference: zoom in and right-drag, enclose the darkest staining; if the computed dark area is clearly too large, mark fewer dark points (at least 1) until it matches visual judgment",
+        "tip.mode_pan": "Browse: drag with the left button or hold the right button to pan; wheel to zoom",
+    },
+    "fr": {
+        "tip.mode_roi": "Tracer la ROI : cliquez le long de la couche, Entrée pour fermer ; molette pour zoomer, glisser au bouton droit pour déplacer",
+        "tip.mode_light": "Référence claire : inutile de chercher la zone la plus pâle ; marquez 1-3 zones de neuropile modérément pâles et uniformes",
+        "tip.mode_dark": "Référence sombre : zoomez et glissez au bouton droit, encerclez la coloration la plus sombre ; si l'aire sombre calculée est manifestement trop grande, marquez moins de points (au moins 1) jusqu'à concordance visuelle",
+        "tip.mode_pan": "Parcourir : glisser au bouton gauche ou maintenir le droit pour déplacer ; molette pour zoomer",
+    },
+    "ru": {
+        "tip.mode_roi": "Обводка ROI: щёлкайте по слою, Enter — замкнуть; колесо — масштаб, правая кнопка — панорама",
+        "tip.mode_light": "Светлый эталон: не нужно искать самый бледный участок; отметьте 1-3 умеренно бледных однородных участка нейропиля",
+        "tip.mode_dark": "Тёмный эталон: увеличьте и перетаскивайте правой кнопкой, обведите самое тёмное окрашивание; если площадь явно завышена, отметьте меньше точек (минимум 1), пока не совпадёт с визуальной оценкой",
+        "tip.mode_pan": "Просмотр: перетаскивание левой кнопкой или удержание правой; колесо — масштаб",
+    },
+    "ja": {
+        "tip.mode_roi": "ROI 描画：層に沿ってクリック、Enter で閉じる。ホイールで拡大、右ドラッグで移動",
+        "tip.mode_light": "淡染基準：最も淡い場所を探す必要はありません。層内のやや淡く均一な神経網を 1-3 か所",
+        "tip.mode_dark": "濃染基準：拡大して右ドラッグし、最も濃い染色を囲みます。計算後の濃染面積が明らかに多い場合は、濃染点を減らして（最低 1 か所）肉眼評価に近づけてください",
+        "tip.mode_pan": "閲覧：左ドラッグまたは右ボタン長押しで移動、ホイールで拡大",
+    },
+    "ko": {
+        "tip.mode_roi": "ROI 그리기: 층을 따라 클릭, Enter로 닫기; 휠 확대, 오른쪽 드래그 이동",
+        "tip.mode_light": "연한 기준: 가장 연한 곳을 찾을 필요는 없습니다. 층 내의 비교적 연하고 균일한 신경망 1-3곳",
+        "tip.mode_dark": "진한 기준: 확대 후 오른쪽 드래그로 가장 진한 염색을 둘러싸세요. 계산된 진한 면적이明显히 많으면 진한 점을 줄여(최소 1곳) 육안 판단과 맞추세요",
+        "tip.mode_pan": "탐색: 왼쪽 드래그 또는 오른쪽 버튼을 누른 채 이동; 휠 확대",
+    },
+}
+for _lang, _kv in _EXTRA_TIPS.items():
     T.setdefault(_lang, {}).update(_kv)

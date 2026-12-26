@@ -28,6 +28,7 @@ class ImageView(tk.Frame):
         self.mask_dark: Optional[np.ndarray] = None
         self.mask_focal: Optional[np.ndarray] = None
         self.mask_roi: Optional[np.ndarray] = None
+        self.mask_reject: Optional[np.ndarray] = None
         self._photo = None
 
         self.scale = 1.0          # 画布像素 / 图像像素
@@ -46,13 +47,16 @@ class ImageView(tk.Frame):
 
         self.on_change = on_change
         self._drag = None
+        self._rdrag = None
         self._auto_fit = True
         self._fit_job = None
 
         self.canvas.bind("<ButtonPress-1>", self._left_down)
         self.canvas.bind("<B1-Motion>", self._left_drag)
         self.canvas.bind("<ButtonRelease-1>", self._left_up)
-        self.canvas.bind("<ButtonPress-3>", self._right_click)
+        self.canvas.bind("<ButtonPress-3>", self._right_down)
+        self.canvas.bind("<B3-Motion>", self._right_drag)
+        self.canvas.bind("<ButtonRelease-3>", self._right_up)
         self.canvas.bind("<Motion>", self._motion)
         self.canvas.bind("<MouseWheel>", self._wheel)
         self.canvas.bind("<Configure>", self._on_configure)
@@ -80,13 +84,15 @@ class ImageView(tk.Frame):
         self.mask_dark = None
         self.mask_focal = None
         self.mask_roi = None
+        self.mask_reject = None
         self.closed = False
         self.fit()
 
-    def set_overlays(self, dark=None, focal=None, roi=None) -> None:
+    def set_overlays(self, dark=None, focal=None, roi=None, reject=None) -> None:
         self.mask_dark = dark
         self.mask_focal = focal
         self.mask_roi = roi
+        self.mask_reject = reject
         self.redraw()
 
     def set_peek(self, on: bool) -> None:
@@ -181,6 +187,7 @@ class ImageView(tk.Frame):
         if not self.peek:
             img = blend(self.mask_dark, COLOR_MASK, 110)
             img = blend(self.mask_focal, COLOR_FOCAL, 90)
+            img = blend(self.mask_reject, (255, 215, 0), 120)
         out_w = max(1, int(round((x1 - x0) * self.scale)))
         out_h = max(1, int(round((y1 - y0) * self.scale)))
         img = img.convert("RGB").resize((out_w, out_h), Image.BILINEAR)
@@ -231,6 +238,12 @@ class ImageView(tk.Frame):
             return
         if self.mode == "roi":
             if self.closed:
+                # 闭合后可拖动顶点微调（建议 ROI 常用）
+                for i, (px, py) in enumerate(self.polygon):
+                    cx, cy = self.to_canvas(px, py)
+                    if math.hypot(ev.x - cx, ev.y - cy) <= 8:
+                        self._drag = ("vertex", i)
+                        return
                 return
             if len(self.polygon) >= 3:
                 # 点回起点附近则闭合
@@ -251,9 +264,38 @@ class ImageView(tk.Frame):
             self.cx = cx0 - (ev.x - ex) / self.scale
             self.cy = cy0 - (ev.y - ey) / self.scale
             self.redraw()
+        elif self._drag and self._drag[0] == "vertex":
+            i = self._drag[1]
+            ix, iy = self.to_image(ev.x, ev.y)
+            h, w = self.rgb.shape[:2]
+            self.polygon[i] = (min(max(ix, 0), w - 1), min(max(iy, 0), h - 1))
+            self.redraw()
 
     def _left_up(self, ev) -> None:
+        if self._drag and self._drag[0] == "vertex":
+            self._changed()
         self._drag = None
+
+    def _right_down(self, ev) -> None:
+        if self.rgb is None:
+            return
+        self._rdrag = [ev.x, ev.y, self.cx, self.cy, False]
+
+    def _right_drag(self, ev) -> None:
+        if not self._rdrag:
+            return
+        x0, y0, cx0, cy0, _ = self._rdrag
+        if abs(ev.x - x0) + abs(ev.y - y0) > 3:
+            self._rdrag[4] = True
+            self.cx = cx0 - (ev.x - x0) / self.scale
+            self.cy = cy0 - (ev.y - y0) / self.scale
+            self.redraw()
+
+    def _right_up(self, ev) -> None:
+        d = self._rdrag
+        self._rdrag = None
+        if d and not d[4]:
+            self._right_click(ev)
 
     def _right_click(self, ev) -> None:
         if self.rgb is None:
@@ -261,6 +303,13 @@ class ImageView(tk.Frame):
         if self.mode == "roi" and self.polygon and not self.closed:
             self.polygon.pop()
             self._changed()
+        elif self.mode == "roi" and self.closed and len(self.polygon) > 3:
+            for i, (px, py) in enumerate(self.polygon):
+                cx, cy = self.to_canvas(px, py)
+                if math.hypot(ev.x - cx, ev.y - cy) <= 8:
+                    self.polygon.pop(i)
+                    self._changed()
+                    return
         elif self.mode == "light" and self.light_pts:
             self.light_pts.pop()
             self._changed()

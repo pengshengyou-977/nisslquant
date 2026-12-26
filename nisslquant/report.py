@@ -109,9 +109,9 @@ tr:nth-child(even){{background:#FAFCFE}}
 ① 以浅染参考区的中位强度为空白参考计算光密度 OD=-lg(I/I₀)；<br>
 ② 以浅染区与深染区作两点标定，得到标准化染色密度 u=(OD-OD_L)/(OD_D-OD_L)，u=0 对应浅染、u=1 对应深染；<br>
 ③ 对 u 作高斯低通得到弥漫分量 u_s，局灶分量 u_f=u-u_s；<br>
-④ 由浅染参考区稳健估计零分布（中位数与 MAD），按单侧错误率 α 取检出限 τ=μ₀+z₁₋α·σ₀；<br>
-⑤ 超过 τ 的像素经连通域标记，按面积下限、贴边比例、过饱和与狭长规则剔除伪影；<br>
-⑥ 输出深染面积比、绝对深染面积、局灶深染比、弥漫染色指数与超额染色负荷，并用像素 bootstrap 给出 95% 置信区间。
+④ 深染阈值取浅染参考中位强度 L 与深染参考中位强度 D 的中点 τ=(L+D)/2；局灶分量另由浅染参考区稳健零分布（中位数与 MAD）按单侧错误率 α 定阈；<br>
+⑤ 强度低于 τ 的像素经连通域标记，按面积下限、贴边比例、过饱和与狭长规则剔除候选斑块；<br>
+⑥ 输出深染面积比、绝对深染面积、局灶深染比、弥漫染色指数与超额染色负荷，并对保留的深染斑块面积作对象级 bootstrap（斑块少于 30 个时改用像素级）给出 95% 置信区间。
 </div>
 """
     body = ["<h2>汇总</h2>", _group_summary(rows)]
@@ -171,6 +171,7 @@ def export_methods_md(path: str, params: Params) -> None:
 错误率：α = {params.alpha}
 分解尺度：σ = {params.sigma_px:.1f} px
 最小对象面积：{params.min_area_um2:.1f} µm²
+深染阈值：两参考中位强度中点 τ=(L+D)/2，阈值位置 f={params.threshold_frac}（敏感性 f=0.4/0.5/0.6）
 
 ## 指标定义
 
@@ -179,7 +180,7 @@ def export_methods_md(path: str, params: Params) -> None:
 - 局灶深染比 FDF = 局灶分量超过阈值的像素面积 / ROI 面积 × 100%
 - 弥漫染色指数 DSI = ROI 内低频分量 u_s 的中位数
 - 超额染色负荷 ESL = mean(max(0, u − τ))
-- 不确定度：ROI 像素 bootstrap，{params.bootstrap_n} 次，{int(params.ci_level*100)}% 置信区间
+- 不确定度：对象级 bootstrap（对保留的深染斑块面积有放回重采样），{params.bootstrap_n} 次，{int(params.ci_level*100)}% 置信区间；保留斑块少于 30 个时改用像素级 bootstrap
 
 ## 质控规则
 

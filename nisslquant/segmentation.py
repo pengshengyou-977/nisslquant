@@ -131,13 +131,15 @@ def analyze_objects(binary: np.ndarray, u: np.ndarray, roi: np.ndarray,
                           border_frac=border_frac, aspect=aspect, solidity=sol,
                           saturation_frac=sat_frac)
         if apply_filter:
-            if area_um2 < params.min_area_um2:
+            if params.reject_small and area_um2 < params.min_area_um2:
                 f.reject = "面积过小"
-            elif border_frac > params.border_frac_max and area_um2 > params.border_area_um2:
+            elif (params.reject_border and border_frac > params.border_frac_max
+                  and area_um2 > params.border_area_um2):
                 f.reject = "贴边（折叠/切片边缘）"
-            elif sat_frac > 0.5:
+            elif params.reject_sat and sat_frac > params.reject_sat_frac:
                 f.reject = "过饱和（染料沉淀/曝光）"
-            elif aspect > 8.0 and sol < 0.5:
+            elif (params.reject_shape and aspect > params.reject_aspect
+                  and sol < params.reject_solidity):
                 f.reject = "狭长（刀痕/裂隙）"
         if not f.reject:
             keep[i] = True

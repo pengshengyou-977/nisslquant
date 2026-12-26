@@ -39,9 +39,26 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
    f 可在 0–1 之间调整；软件同时输出 f=0.4/0.5/0.6 三个位置的结果，作为阈值敏感性区间。
    阈值位置是深染面积比的主要不确定性来源，软件不隐藏这一点。
 
-4. **伪影剔除与不确定度**  
-   连通域面积、贴边比例、过饱和比例、长宽比/实心度四条规则剔除伪影；
-   对象级 bootstrap 给出 95% 置信区间；参考对比度、双峰系数等五项指标输出质控分级。
+4. **候选斑块剔除与不确定度**  
+   连通域面积、贴边比例、过饱和比例、长宽比/实心度四条规则剔除不合规候选斑块（界面称“被剔除的候选斑块”），
+   四条规则可分别开关、阈值可编辑，并提供“恢复推荐值”与“保守（少剔）”两套预设；
+   对象级 bootstrap 给出 95% 置信区间（保留斑块少于 30 个时改用像素级重采样）；
+   参考对比度、双峰系数、置信区间宽度等指标输出四级质控分级。
+   注意：阈值位置 f **调小更宽松（深染更多），调大更严格（深染更少）**。
+
+## 近期更新（v1.5.0 → v1.10.1）
+
+完整记录见 [CHANGELOG.md](CHANGELOG.md)。主要新增：
+
+- **v1.5** 建议 ROI（可编辑的自动候选轮廓）、顶点拖动/删除、撤销建议
+- **v1.6** 步骤指引与缺步提示、输出目录设置、逐张保存 results.csv / annotations / overlays / masks
+- **v1.7** 返回修改、参考点选取说明、阈值位置参数说明
+- **v1.8** 自动剔除开关、黄色显示被剔除的候选斑块、输出标签页
+- **v1.9** 四条剔除规则可分别开关与改阈值、默认/保守预设、右键拖动平移
+- **v1.10.0** 参考点悬浮提示、“伪影”统一改称“被剔除的候选斑块”
+- **v1.10.1** 修正界面帮助中阈值位置调大/调小方向写反、不确定度与导出方法摘要描述（仅文字修正，计算不变）
+
+详细图文操作见 [docs/使用说明.md](docs/使用说明.md)（用户指南，含 14 张界面截图）。
 
 ## 界面语言
 
@@ -53,12 +70,22 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
 
 QuPath 负责全切片浏览与标注，NisslQuant 负责参考区校准、阈值敏感性与不确定度：
 
+**方式一：一键脚本（推荐）**：在 QuPath 中画好 ROI 与 `Light reference` / `Dark reference` 点，运行
+
+```bash
+QuPath script qupath/NisslQuant_quantify.groovy --args "D:/NisslQuant/NisslQuant.exe"
+```
+
+脚本调用 `NisslQuant.exe --job … --out …`，把 DAF、95%CI、阈值与敏感性写回 ROI 的 measurements。
+
+**方式二：GeoJSON 往返**：
+
 1. 在 QuPath 中画一个分类为 `ROI` 的多边形，以及分类为 `Light reference` / `Dark reference` 的点；
 2. 运行 `qupath/export_annotations.groovy` 导出 GeoJSON；
 3. 在 NisslQuant 中打开同一张图像，`文件 → 导入标注 GeoJSON…`，然后计算；
 4. `文件 → 导出标注 GeoJSON…` 会把 DAF、95%CI、阈值与敏感性写回，供 QuPath 读取。
 
-详见 `qupath/README_QuPath模块.md`。NisslQuant 不采用 QuPath 默认 Otsu，原因见 `12_QuPath验证/` 的同法验证报告。
+详见 `qupath/README_QuPath模块.md`。NisslQuant 不采用 QuPath 默认 Otsu：同法验证显示，同一中点阈值下两套实现 r=0.99998、MAE 0.046 个百分点。
 
 ## 安装
 
@@ -70,7 +97,7 @@ cd nisslquant
 pip install -r requirements.txt
 ```
 
-不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.2.0_win64.zip)（76 MB，解压即用，免安装）。
+不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.10.1_win64.zip)（约 80 MB，解压即用，免安装；内含 exe、使用说明 PDF 与配图）。
 
 ## 快速开始
 
@@ -80,12 +107,14 @@ pip install -r requirements.txt
 python main.py
 ```
 
-1. `文件 → 打开文件夹`，载入图像；
-2. 「① 勾画 ROI」沿颗粒层外缘逐点单击，Enter 闭合；
-3. 「② 浅染参考」在浅色神经毡处点 1–3 下；
-4. 「③ 深染参考」在深色斑块处点 1–3 下；
-5. 点「计算」，查看叠加图、结果与质控；
-6. 「保存并下一张」，全部完成后导出 CSV 与 HTML 报告。
+1. `文件 → 打开文件夹`，载入图像；先在「参数」页核对比例尺；
+2. 「① 勾画 ROI」沿颗粒层外缘逐点单击，点回起点或按 Enter 闭合（也可用「建议 ROI ▾」生成可编辑的候选轮廓）；
+3. 「② 浅染参考」在层内较浅、均匀的神经毡处点 1–3 下；
+4. 「③ 深染参考」在层内最深、细胞最密集处点 1–3 下；
+5. 点「计算」，查看叠加图、「结果」与「质控」；需要调整时点「返回修改」；
+6. 「保存并下一张」写入 results.csv、标注 JSON、叠加图与掩膜；全部完成后导出 CSV 与 HTML 报告。
+
+更细致的分步图文说明（含参数详解、结果解读、常见问题、报告规范）见 [docs/使用说明.md](docs/使用说明.md)。
 
 ![界面](docs/screenshot.png)
 
@@ -108,7 +137,7 @@ python main.py --cli --project batch.nqproj --out results.csv --report
 
 | 指标 | 含义 |
 |---|---|
-| `daf_pct` | 深染面积比（伪影剔除后），主指标 |
+| `daf_pct` | 深染面积比（候选斑块剔除后），主指标 |
 | `daf_raw_pct` | 剔除前的阈值面积比 |
 | `dark_mm2` | 绝对深染面积 |
 | `focal_pct` | 局灶深染比（u_f 超阈面积占比） |
@@ -118,19 +147,20 @@ python main.py --cli --project batch.nqproj --out results.csv --report
 
 ## 方法学验证
 
-在 49 张 20× 小鼠海马齿状回切片上，与"两点中点阈值 + 3×3 开运算"的常规流程对比：
+在 49 张 20× 小鼠海马齿状回切片上（与论文《尼氏染色深染面积定量软件 NisslQuant 的研制与验证》一致）：
 
-| 项目 | 结果（n=49） |
-|---|---|
-| 与前期流程（中点 + 开运算）的一致性 | r=0.954，Bland–Altman 偏倚 +0.12 个百分点，95% 一致性界限 −3.32～3.56 |
-| 参考点 ±15 px 随机抖动 | DAF 变异系数中位 41.3% |
-| 阈值位置 ±0.1 跨度 | 相对变化中位 53.7% |
-| ROI 边界 ±5 px | 相对变化中位 20.0% |
-| 单张处理时间 | 约 0.9 s |
+| 验证项目 | 样本 | 结果 |
+|---|---|---|
+| 阈值算法敏感性（11 种策略，同一 ROI，无后处理） | 49 张 | DAF 中位 5.0%～93.5% |
+| 同一张切片跨算法极差 | 49 张 | 中位 88.8（范围 50.6～96.9）个百分点 |
+| 固定中点阈值、仅改变剔除规则（4 组） | 49 张 | DAF 中位 10.1% → 17.4% |
+| 与人工整体估计的比较 | 15 张 × 3 名评分者 | ICC(2,1)=0.84；中点+3×3 开运算 MAE 3.4 个百分点（r=0.87）；两参考中点 5.8（r=0.82） |
+| 与 QuPath 同阈值重算（两套实现） | 49 张 | Pearson r=0.99998，MAE 0.046 个百分点 |
+| 建议 ROI 轮廓 | 49 张 | Dice 中位 0.878，10 张 <0.6 |
+| 单张处理时间 | 49 张 | 约 1 s |
 
 **重要**：这些数字说明本工具并没有"消除"阈值依赖——它把阈值依赖量化并披露出来。
-完整的方法学比较（49 张 × 11 种阈值策略）见论文。
-详见待发表论文（见下方引用）。
+完整的方法学比较与验证见论文（见下方引用）。
 
 ## 已知局限
 
@@ -144,12 +174,20 @@ python main.py --cli --project batch.nqproj --out results.csv --report
 ```
 nisslquant/          核心算法包
   calibration.py     光密度、两点标定、零分布
-  segmentation.py    ROI、连通域、伪影剔除
+  segmentation.py    ROI、连通域、候选斑块剔除
   metrics.py         指标与 bootstrap
   quality.py         质控规则
   pipeline.py        单张分析流水线
+  autoroi.py         建议 ROI（Otsu + 密度带）
+  api.py             Python 接口 quantify() / quantify_job()
+  cli.py             命令行批处理、job JSON、本地 HTTP 服务
+  geojson.py         QuPath GeoJSON 导入/导出
+  session.py         工程文件 .nqproj
+  report.py          CSV / HTML 报告
+  i18n.py            七种界面语言
   gui/               Tkinter 界面
-docs/                方法说明、文件格式
+qupath/              QuPath 桥接脚本（一键脚本 + GeoJSON）
+docs/                使用说明、方法说明、文件格式、配图
 examples/            合成演示
 tests/               单元测试
 ```
@@ -164,7 +202,7 @@ python -m unittest discover -s tests -v
 
 论文正在投稿。接收后请引用：
 
-> 彭圣佑, 唐志. 阈值策略决定尼氏染色深染面积定量结果：基于 BPAF 暴露小鼠海马齿状回切片的十一方法比较[J]. （投稿中）
+> 彭圣佑, 唐志. 尼氏染色深染面积定量软件 NisslQuant 的研制与验证[J]. （拟投《解剖学杂志》，投稿中）
 
 仓库本身可引用 `CITATION.cff`。
 
@@ -193,6 +231,7 @@ so that it can be checked against two histological landmarks; the tool also repo
 sensitivity range (0.4/0.5/0.6), a 95% confidence interval and a four-level quality grade for every image.
 
 Install with `pip install -r requirements.txt`, run `python main.py` for the GUI, or download the standalone
-Windows executable from Releases. A synthetic demo is provided under `examples/`.
+Windows package `dist/NisslQuant_v1.10.1_win64.zip`. A synthetic demo is provided under `examples/`.
+A detailed Chinese user guide (with screenshots) is in `docs/使用说明.md`; a full changelog is in `CHANGELOG.md`.
 
 Licensed under MIT. The repository contains no animal data.

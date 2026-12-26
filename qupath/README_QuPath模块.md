@@ -3,6 +3,15 @@
 这个目录放的是 QuPath 侧的桥接脚本。目标不是让 NisslQuant 取代 QuPath，而是让 QuPath 负责
 全切片浏览与标注，NisslQuant 负责“可复核的尼氏深染定量”。
 
+## 零、一键脚本（推荐）
+
+1. 按下面“一”的约定画好 ROI 与参考点；
+2. 在 QuPath 中运行：
+   `QuPath script NisslQuant_quantify.groovy --args "D:/NisslQuant/NisslQuant.exe"`
+3. 脚本会调用 NisslQuant，把 DAF、95%CI、阈值与敏感性写回 ROI 的 measurements。
+
+下面的 GeoJSON 往返方式适合需要留档或批量处理的场景。
+
 ## 一、在 QuPath 里标注
 
 1. 打开图像；

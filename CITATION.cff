@@ -5,8 +5,8 @@ abstract: "A Python tool that quantifies the dark-stained area fraction in Nissl
 type: software
 license: MIT
 repository-code: "https://github.com/pengshengyou-977/nisslquant"
-version: "1.4.0"
-date-released: "2026-12-15"
+version: "1.10.1"
+date-released: "2026-12-26"
 authors:
   - family-names: Peng
     given-names: Shengyou
@@ -14,12 +14,12 @@ authors:
     orcid: "https://orcid.org/0009-0005-4806-6134"
 preferred-citation:
   type: article
-  title: "阈值策略决定尼氏染色深染面积定量结果：基于 BPAF 暴露小鼠海马齿状回切片的十一方法比较"
+  title: "尼氏染色深染面积定量软件 NisslQuant 的研制与验证"
   authors:
     - family-names: Peng
       given-names: Shengyou
     - family-names: Tang
       given-names: Zhi
   year: 2026
-  status: submitted
-  notes: "Manuscript submitted to a Chinese core journal; citation details will be updated upon acceptance."
+  status: in-preparation
+  notes: "Manuscript in preparation (target journal: Journal of Anatomy / 解剖学杂志); citation details will be updated upon acceptance."
