@@ -46,7 +46,7 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
    参考对比度、双峰系数、置信区间宽度等指标输出四级质控分级。
    注意：阈值位置 f **调小更宽松（深染更多），调大更严格（深染更少）**。
 
-## 近期更新（v1.5.0 → v1.11.0）
+## 近期更新（v1.5.0 → v1.12.0）
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。主要新增：
 
@@ -59,6 +59,7 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
 - **v1.10.1** 修正界面帮助中阈值位置调大/调小方向写反、不确定度与导出方法摘要描述（仅文字修正，计算不变）
 - **v1.10.2** 结果页长文本自动换行，提示文字不再被截断（计算不变）
 - **v1.11.0** 工具栏新增「自动参考点 ▾」：在闭合 ROI 内自动建议浅染/深染参考点各至多 3 处（可按浅+深、仅深染、仅浅染生成并撤销）
+- **v1.12.0** 自动深染点改为“局部深染斑块核心法”（15×15 参考块须完全落在深染区内）；建议 ROI 面积占比 <13% 时弹窗警示（49 张验证中 Dice<0.6 的 10 张全部被标出）
 
 详细图文操作见 [docs/使用说明.md](docs/使用说明.md)（用户指南，含 15 张界面截图）。
 
@@ -99,7 +100,7 @@ cd nisslquant
 pip install -r requirements.txt
 ```
 
-不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.11.0_win64.zip)（约 80 MB，解压即用，免安装；内含 exe、使用说明 PDF 与配图）。
+不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.12.0_win64.zip)（约 80 MB，解压即用，免安装；内含 exe、使用说明 PDF 与配图）。
 
 ## 快速开始
 
@@ -233,7 +234,7 @@ so that it can be checked against two histological landmarks; the tool also repo
 sensitivity range (0.4/0.5/0.6), a 95% confidence interval and a four-level quality grade for every image.
 
 Install with `pip install -r requirements.txt`, run `python main.py` for the GUI, or download the standalone
-Windows package `dist/NisslQuant_v1.11.0_win64.zip`. A synthetic demo is provided under `examples/`.
+Windows package `dist/NisslQuant_v1.12.0_win64.zip`. A synthetic demo is provided under `examples/`.
 A detailed Chinese user guide (with screenshots) is in `docs/使用说明.md`; a full changelog is in `CHANGELOG.md`.
 
 Licensed under MIT. The repository contains no animal data.

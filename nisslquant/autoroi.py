@@ -57,7 +57,9 @@ def suggest_roi(rgb: np.ndarray, um_per_px: float = 0.4975,
     border_frac = float((filled.astype(bool) & border).sum() / max(area, 1))
     area_frac = float(area / (h * w))
 
-    plausible = (0.003 < area_frac < 0.5) and (solidity > 0.25) and (border_frac < 0.2)
+    # 面积占比下限 0.13 由 49 张验证图校准：Dice<0.6 的 10 张全部低于此值，
+    # Dice>=0.8 的 31 张均高于此值；只覆盖颗粒层一部分时给出警示
+    plausible = (0.13 < area_frac < 0.5) and (solidity > 0.25) and (border_frac < 0.2)
     return {
         "polygon": [(float(x), float(y)) for x, y in poly],
         "mask": filled.astype(bool),

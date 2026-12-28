@@ -4,7 +4,7 @@
 
 ## 1. 安装
 
-**免安装（Windows 10/11）**：下载 `dist/NisslQuant_v1.11.0_win64.zip`，解压后双击 `NisslQuant.exe`。
+**免安装（Windows 10/11）**：下载 `dist/NisslQuant_v1.12.0_win64.zip`，解压后双击 `NisslQuant.exe`。
 
 **源码运行**（Python 3.10+）：
 
