@@ -55,5 +55,23 @@ class TestPipeline(unittest.TestCase):
         self.assertGreater(res.calibration.span, 0.0)
 
 
+class TestAutoRef(unittest.TestCase):
+    def test_suggest_reference_points_on_demo(self):
+        import numpy as np
+        from PIL import Image
+        from nisslquant.autoref import suggest_reference_points
+        from nisslquant.segmentation import polygon_mask
+        img, meta = ensure_demo()
+        rgb = np.asarray(Image.open(img).convert("RGB"))
+        roi = polygon_mask(rgb.shape[:2], meta["polygon"])
+        r = suggest_reference_points(rgb, roi)
+        self.assertIsNotNone(r)
+        self.assertGreaterEqual(r["n_light"], 1)
+        self.assertGreaterEqual(r["n_dark"], 1)
+        for x, y in r["light_pts"] + r["dark_pts"]:
+            self.assertTrue(roi[int(y), int(x)])
+        self.assertIsNone(suggest_reference_points(rgb, np.zeros_like(roi)))
+
+
 if __name__ == "__main__":
     unittest.main()

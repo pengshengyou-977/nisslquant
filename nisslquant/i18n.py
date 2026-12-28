@@ -1544,3 +1544,82 @@ _EXTRA_TIPS = {
 }
 for _lang, _kv in _EXTRA_TIPS.items():
     T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.11 追加：自动参考点（ROI 内建议浅染 / 深染参考点）
+# ---------------------------------------------------------------------------
+_EXTRA_AUTOREF = {
+    "zh_CN": {
+        "tb.suggest_ref": "自动参考点 ▾", "tb.suggest_ref_all": "自动找浅染 + 深染参考点",
+        "tb.suggest_ref_dark": "仅自动找深染参考点", "tb.suggest_ref_light": "仅自动找浅染参考点",
+        "tb.suggest_ref_undo": "撤销自动参考点",
+        "status.suggest_ref_done": "已自动放置参考点：浅染 {l} 处、深染 {d} 处；可右键单击逐个撤销或切换模式后重选",
+        "status.suggest_ref_none": "没有可撤销的自动参考点", "status.suggest_ref_undone": "已撤销自动参考点，恢复原参考点",
+        "dlg.suggest_ref_title": "自动参考点",
+        "dlg.suggest_ref_fail": "未能在 ROI 内找到合适的参考点：请确认 ROI 已闭合且面积足够，或手工点选",
+        "dlg.suggest_ref_need_roi": "请先勾画并闭合 ROI，再使用自动参考点",
+    },
+    "zh_TW": {
+        "tb.suggest_ref": "自動參考點 ▾", "tb.suggest_ref_all": "自動找淡染＋濃染參考點",
+        "tb.suggest_ref_dark": "僅自動找濃染參考點", "tb.suggest_ref_light": "僅自動找淡染參考點",
+        "tb.suggest_ref_undo": "復原自動參考點",
+        "status.suggest_ref_done": "已自動放置參考點：淡染 {l} 處、濃染 {d} 處；可右鍵單擊逐個復原或切換模式後重選",
+        "status.suggest_ref_none": "沒有可復原的自動參考點", "status.suggest_ref_undone": "已復原自動參考點，恢復原參考點",
+        "dlg.suggest_ref_title": "自動參考點",
+        "dlg.suggest_ref_fail": "未能在 ROI 內找到合適的參考點：請確認 ROI 已閉合且面積足夠，或手動點選",
+        "dlg.suggest_ref_need_roi": "請先描繪並閉合 ROI，再使用自動參考點",
+    },
+    "en": {
+        "tb.suggest_ref": "Auto references ▾", "tb.suggest_ref_all": "Find light + dark references",
+        "tb.suggest_ref_dark": "Find dark references only", "tb.suggest_ref_light": "Find light references only",
+        "tb.suggest_ref_undo": "Undo auto references",
+        "status.suggest_ref_done": "Auto references placed: {l} light, {d} dark; right-click to remove one by one or switch mode to re-pick",
+        "status.suggest_ref_none": "No auto references to undo", "status.suggest_ref_undone": "Auto references undone; previous references restored",
+        "dlg.suggest_ref_title": "Auto references",
+        "dlg.suggest_ref_fail": "Could not find suitable reference points inside the ROI: make sure the ROI is closed and large enough, or pick manually",
+        "dlg.suggest_ref_need_roi": "Draw and close the ROI first, then use auto references",
+    },
+    "fr": {
+        "tb.suggest_ref": "Réf. auto ▾", "tb.suggest_ref_all": "Trouver réf. claires + sombres",
+        "tb.suggest_ref_dark": "Réf. sombres seulement", "tb.suggest_ref_light": "Réf. claires seulement",
+        "tb.suggest_ref_undo": "Annuler réf. auto",
+        "status.suggest_ref_done": "Références placées : {l} claires, {d} sombres ; clic droit pour en retirer une par une ou changez de mode",
+        "status.suggest_ref_none": "Aucune référence auto à annuler", "status.suggest_ref_undone": "Références auto annulées ; références précédentes restaurées",
+        "dlg.suggest_ref_title": "Références automatiques",
+        "dlg.suggest_ref_fail": "Aucun point de référence approprié dans le ROI : vérifiez que le ROI est fermé et assez grand, ou marquez manuellement",
+        "dlg.suggest_ref_need_roi": "Tracez et fermez d'abord le ROI, puis utilisez les références auto",
+    },
+    "ru": {
+        "tb.suggest_ref": "Авто-эталоны ▾", "tb.suggest_ref_all": "Найти светлый + тёмный эталоны",
+        "tb.suggest_ref_dark": "Только тёмный эталон", "tb.suggest_ref_light": "Только светлый эталон",
+        "tb.suggest_ref_undo": "Отменить авто-эталоны",
+        "status.suggest_ref_done": "Эталоны размещены: светлых {l}, тёмных {d}; правый клик удаляет по одному или смените режим",
+        "status.suggest_ref_none": "Нет авто-эталонов для отмены", "status.suggest_ref_undone": "Авто-эталоны отменены; прежние эталоны восстановлены",
+        "dlg.suggest_ref_title": "Авто-эталоны",
+        "dlg.suggest_ref_fail": "Не удалось найти подходящие эталоны внутри ROI: проверьте, что ROI замкнут и достаточно велик, или отметьте вручную",
+        "dlg.suggest_ref_need_roi": "Сначала обведите и замкните ROI, затем используйте авто-эталоны",
+    },
+    "ja": {
+        "tb.suggest_ref": "基準点を自動 ▾", "tb.suggest_ref_all": "淡染＋濃染の基準点を自動検出",
+        "tb.suggest_ref_dark": "濃染基準点のみ自動検出", "tb.suggest_ref_light": "淡染基準点のみ自動検出",
+        "tb.suggest_ref_undo": "自動基準点を取り消す",
+        "status.suggest_ref_done": "基準点を配置しました：淡染 {l} か所、濃染 {d} か所。右クリックで1つずつ削除するか、モードを切り替えて選び直せます",
+        "status.suggest_ref_none": "取り消す自動基準点がありません", "status.suggest_ref_undone": "自動基準点を取り消し、元の基準点に戻しました",
+        "dlg.suggest_ref_title": "自動基準点",
+        "dlg.suggest_ref_fail": "ROI 内に適切な基準点が見つかりませんでした。ROI が閉じて十分な面積があるか確認するか、手動で選んでください",
+        "dlg.suggest_ref_need_roi": "先に ROI を描いて閉じてから、自動基準点を使用してください",
+    },
+    "ko": {
+        "tb.suggest_ref": "자동 기준점 ▾", "tb.suggest_ref_all": "연한+진한 기준점 자동 찾기",
+        "tb.suggest_ref_dark": "진한 기준점만 자동 찾기", "tb.suggest_ref_light": "연한 기준점만 자동 찾기",
+        "tb.suggest_ref_undo": "자동 기준점 취소",
+        "status.suggest_ref_done": "기준점 배치: 연한 {l}곳, 진한 {d}곳. 오른쪽 클릭으로 하나씩 삭제하거나 모드를 바꿔 다시 선택하세요",
+        "status.suggest_ref_none": "취소할 자동 기준점이 없습니다", "status.suggest_ref_undone": "자동 기준점을 취소하고 이전 기준점으로 복원했습니다",
+        "dlg.suggest_ref_title": "자동 기준점",
+        "dlg.suggest_ref_fail": "ROI 안에서 적합한 기준점을 찾지 못했습니다. ROI가 닫혀 있고 충분히 큰지 확인하거나 직접 선택하세요",
+        "dlg.suggest_ref_need_roi": "먼저 ROI를 그리고 닫은 뒤 자동 기준점을 사용하세요",
+    },
+}
+for _lang, _kv in _EXTRA_AUTOREF.items():
+    T.setdefault(_lang, {}).update(_kv)

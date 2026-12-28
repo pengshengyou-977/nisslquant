@@ -17,6 +17,8 @@ from ..config import APP_NAME, APP_NAME_CN, VERSION, Params, IMAGE_EXTS
 from ..api import result_to_dict
 from ..geojson import export_annotation, import_annotation
 from ..autoroi import suggest_roi as make_suggestion
+from ..autoref import suggest_reference_points
+from ..segmentation import polygon_mask
 from ..i18n import LANGUAGES, current_language, set_language, tr, ui_family
 from ..imageio import list_images, read_image, save_mask_png, save_overlay, format_caption
 from ..pipeline import AnalysisResult, analyze
@@ -223,6 +225,15 @@ class App(tk.Tk):
         smenu.add_command(label=tr("tb.suggest_undo"), command=self.undo_suggest)
         self.btn_suggest["menu"] = smenu
         self.btn_suggest.pack(side="left", padx=3)
+        self.btn_suggest_ref = ttk.Menubutton(bar, text=tr("tb.suggest_ref"))
+        rmenu = tk.Menu(self.btn_suggest_ref, tearoff=0)
+        rmenu.add_command(label=tr("tb.suggest_ref_all"), command=lambda: self.suggest_reference("both"))
+        rmenu.add_command(label=tr("tb.suggest_ref_dark"), command=lambda: self.suggest_reference("dark"))
+        rmenu.add_command(label=tr("tb.suggest_ref_light"), command=lambda: self.suggest_reference("light"))
+        rmenu.add_separator()
+        rmenu.add_command(label=tr("tb.suggest_ref_undo"), command=self.undo_suggest_reference)
+        self.btn_suggest_ref["menu"] = rmenu
+        self.btn_suggest_ref.pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.compute"), style="Accent.TButton", command=self.compute).pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.back_edit"), command=self.back_to_edit).pack(side="left", padx=3)
         self.btn_peek = ttk.Button(bar, text=tr("tb.peek"))
@@ -234,7 +245,7 @@ class App(tk.Tk):
         ttk.Button(bar, text=tr("tb.prev"), command=self.prev_image).pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.next"), command=self.next_image).pack(side="left", padx=3)
         ttk.Button(bar, text=tr("tb.save_next"), command=self.save_and_next).pack(side="left", padx=3)
-        self.progress = ttk.Progressbar(bar, mode="indeterminate", length=120)
+        self.progress = ttk.Progressbar(bar, mode="indeterminate", length=80)
         self.progress.pack(side="right", padx=6)
         self.guide_var = tk.StringVar(value="")
         self.guide_label = ttk.Label(self, textvariable=self.guide_var,
@@ -601,6 +612,7 @@ class App(tk.Tk):
         self.view.set_overlays()
         self.current_result = None
         self._roi_backup = None
+        self._ref_backup = None
         self._clear_result_text()
         if e.row:
             self._show_row(e.row)
@@ -795,6 +807,56 @@ class App(tk.Tk):
         self._annotation_changed()
         self._roi_backup = None
         self.set_status(tr("status.suggest_undone"))
+
+    # ------------------------------------------------------------------
+    # 自动参考点（ROI 内建议浅染 / 深染参考点，可撤销）
+    # ------------------------------------------------------------------
+    def suggest_reference(self, which: str = "both") -> None:
+        if self.current_image is None:
+            messagebox.showinfo(tr("dlg.tip"), tr("dlg.need_image"))
+            return
+        if len(self.view.polygon) < 3 or not self.view.closed:
+            messagebox.showinfo(tr("dlg.tip"), tr("dlg.suggest_ref_need_roi"))
+            self.mode_var.set("roi")
+            self._mode_changed()
+            return
+        rgb = self.current_image.rgb
+        roi = polygon_mask(rgb.shape[:2], self.view.polygon)
+        p = self.session.params
+        r = suggest_reference_points(rgb, roi, channel=p.channel, n_points=3,
+                                     patch_radius=p.ref_patch_radius,
+                                     saturation_level=p.saturation_level)
+        if r is None or (not r["light_pts"] and not r["dark_pts"]):
+            messagebox.showwarning(tr("dlg.suggest_ref_title"), tr("dlg.suggest_ref_fail"))
+            return
+        self._ref_backup = {"light_pts": list(self.view.light_pts),
+                            "dark_pts": list(self.view.dark_pts)}
+        if which in ("both", "light") and r["light_pts"]:
+            self.view.light_pts = [tuple(q) for q in r["light_pts"]]
+        if which in ("both", "dark") and r["dark_pts"]:
+            self.view.dark_pts = [tuple(q) for q in r["dark_pts"]]
+        self.current_result = None
+        self.view.set_overlays()
+        self._clear_result_text()
+        self._annotation_changed()
+        self.mode_var.set("dark" if (which == "dark" or not self.view.light_pts) else "light")
+        self._mode_changed()
+        self.set_status(tr("status.suggest_ref_done", l=len(self.view.light_pts),
+                           d=len(self.view.dark_pts)))
+
+    def undo_suggest_reference(self) -> None:
+        backup = getattr(self, "_ref_backup", None)
+        if not backup:
+            self.set_status(tr("status.suggest_ref_none"))
+            return
+        self.view.light_pts = [tuple(q) for q in backup["light_pts"]]
+        self.view.dark_pts = [tuple(q) for q in backup["dark_pts"]]
+        self.view.set_overlays()
+        self.current_result = None
+        self._clear_result_text()
+        self._annotation_changed()
+        self._ref_backup = None
+        self.set_status(tr("status.suggest_ref_undone"))
 
     # ------------------------------------------------------------------
     # 计算
