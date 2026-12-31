@@ -24,18 +24,21 @@ class ImageEntry:
     done: bool = False
     row: Dict = field(default_factory=dict)
     note: str = ""
+    roi_info: Dict = field(default_factory=dict)
 
     def to_dict(self) -> Dict:
         return {"path": self.path, "code": self.code, "polygon": self.polygon,
                 "light_pts": self.light_pts, "dark_pts": self.dark_pts,
-                "done": self.done, "row": self.row, "note": self.note}
+                "done": self.done, "row": self.row, "note": self.note,
+                "roi_info": self.roi_info}
 
     @classmethod
     def from_dict(cls, d: Dict) -> "ImageEntry":
         return cls(path=d.get("path", ""), code=d.get("code", ""),
                    polygon=d.get("polygon", []), light_pts=d.get("light_pts", []),
                    dark_pts=d.get("dark_pts", []), done=d.get("done", False),
-                   row=d.get("row", {}), note=d.get("note", ""))
+                   row=d.get("row", {}), note=d.get("note", ""),
+                   roi_info=d.get("roi_info", {}))
 
 
 class Session:

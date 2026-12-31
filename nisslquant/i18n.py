@@ -1623,3 +1623,258 @@ _EXTRA_AUTOREF = {
 }
 for _lang, _kv in _EXTRA_AUTOREF.items():
     T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.13 追加：清空所有标注（全部图像）
+# ---------------------------------------------------------------------------
+_EXTRA_CLEARALL = {
+    "zh_CN": {
+        "menu.edit.clear_all": "清空所有标注（全部图像）…",
+        "dlg.clear_all_title": "清空所有标注",
+        "dlg.clear_all_confirm": "将清空当前列表中全部 {n} 张图像的 ROI、参考点与已算结果（不可撤销）。确定继续吗？",
+        "status.clear_all_done": "已清空全部 {n} 张图像的标注",
+        "status.clear_all_none": "没有可清空的标注",
+    },
+    "zh_TW": {
+        "menu.edit.clear_all": "清空所有標註（全部影像）…",
+        "dlg.clear_all_title": "清空所有標註",
+        "dlg.clear_all_confirm": "將清空目前清單中全部 {n} 張影像的 ROI、參考點與已算結果（不可復原）。確定繼續嗎？",
+        "status.clear_all_done": "已清空全部 {n} 張影像的標註",
+        "status.clear_all_none": "沒有可清空的標註",
+    },
+    "en": {
+        "menu.edit.clear_all": "Clear all annotations (all images)…",
+        "dlg.clear_all_title": "Clear all annotations",
+        "dlg.clear_all_confirm": "This will clear the ROI, reference points and computed results of all {n} images in the list (cannot be undone). Continue?",
+        "status.clear_all_done": "Cleared annotations for all {n} images",
+        "status.clear_all_none": "No annotations to clear",
+    },
+    "fr": {
+        "menu.edit.clear_all": "Effacer toutes les annotations (toutes les images)…",
+        "dlg.clear_all_title": "Effacer toutes les annotations",
+        "dlg.clear_all_confirm": "Cela effacera le ROI, les points de référence et les résultats calculés des {n} images de la liste (irréversible). Continuer ?",
+        "status.clear_all_done": "Annotations effacées pour les {n} images",
+        "status.clear_all_none": "Aucune annotation à effacer",
+    },
+    "ru": {
+        "menu.edit.clear_all": "Очистить все аннотации (все изображения)…",
+        "dlg.clear_all_title": "Очистить все аннотации",
+        "dlg.clear_all_confirm": "Будут удалены ROI, эталонные точки и результаты расчёта всех {n} изображений списка (необратимо). Продолжить?",
+        "status.clear_all_done": "Аннотации очищены для всех {n} изображений",
+        "status.clear_all_none": "Нет аннотаций для очистки",
+    },
+    "ja": {
+        "menu.edit.clear_all": "すべての注釈をクリア（全画像）…",
+        "dlg.clear_all_title": "すべての注釈をクリア",
+        "dlg.clear_all_confirm": "一覧にある全 {n} 画像の ROI・基準点・計算結果を消去します（元に戻せません）。続けますか？",
+        "status.clear_all_done": "全 {n} 画像の注釈をクリアしました",
+        "status.clear_all_none": "クリアする注釈がありません",
+    },
+    "ko": {
+        "menu.edit.clear_all": "모든 주석 지우기(전체 이미지)…",
+        "dlg.clear_all_title": "모든 주석 지우기",
+        "dlg.clear_all_confirm": "목록의 모든 {n}개 이미지에서 ROI, 기준점, 계산 결과를 지웁니다(되돌릴 수 없음). 계속할까요?",
+        "status.clear_all_done": "전체 {n}개 이미지의 주석을 지웠습니다",
+        "status.clear_all_none": "지울 주석이 없습니다",
+    },
+}
+for _lang, _kv in _EXTRA_CLEARALL.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.14 追加：从图中标尺计算比例尺
+# ---------------------------------------------------------------------------
+_EXTRA_SCALEBAR = {
+    "zh_CN": {
+        "menu.settings.scalebar": "从图中标尺识别比例尺…", "param.scalebar_btn": "从图中标尺识别比例尺…",
+        "dlg.scalebar_title": "从图中标尺计算比例尺",
+        "scalebar.hint": "下图为当前图像右下角的放大预览。请按住鼠标左键，沿标尺（白色框或黑条）从一端拖到另一端，再填写/选择标尺上标注的长度。",
+        "scalebar.pxlen": "标尺像素长度（px）", "scalebar.known": "标尺实际长度", "scalebar.result": "比例尺",
+        "scalebar.apply": "确定并应用", "scalebar.cancel": "取消",
+        "scalebar.need_drag": "请先在预览图上沿标尺拖出长度，并填写标尺实际长度",
+        "scalebar.done": "已按标尺更新比例尺：{k} µm = {p} px → {u} µm/px",
+    },
+    "zh_TW": {
+        "menu.settings.scalebar": "從圖中標尺識別比例尺…", "param.scalebar_btn": "從圖中標尺識別比例尺…",
+        "dlg.scalebar_title": "從圖中標尺計算比例尺",
+        "scalebar.hint": "下圖為目前影像右下角的放大預覽。請按住滑鼠左鍵，沿標尺（白色框或黑條）從一端拖到另一端，再填寫/選擇標尺上標註的長度。",
+        "scalebar.pxlen": "標尺像素長度（px）", "scalebar.known": "標尺實際長度", "scalebar.result": "比例尺",
+        "scalebar.apply": "確定並套用", "scalebar.cancel": "取消",
+        "scalebar.need_drag": "請先在預覽圖上沿標尺拖出長度，並填寫標尺實際長度",
+        "scalebar.done": "已依標尺更新比例尺：{k} µm = {p} px → {u} µm/px",
+    },
+    "en": {
+        "menu.settings.scalebar": "Scale from image scale bar…", "param.scalebar_btn": "Scale from image scale bar…",
+        "dlg.scalebar_title": "Compute scale from the image scale bar",
+        "scalebar.hint": "The preview below shows the bottom-right corner of the current image. Drag with the left mouse button along the scale bar (white box or black bar) from one end to the other, then enter/choose the length printed on it.",
+        "scalebar.pxlen": "Scale-bar length (px)", "scalebar.known": "Known length", "scalebar.result": "Scale",
+        "scalebar.apply": "Apply", "scalebar.cancel": "Cancel",
+        "scalebar.need_drag": "Drag along the scale bar in the preview and enter its known length first",
+        "scalebar.done": "Scale updated from scale bar: {k} µm = {p} px → {u} µm/px",
+    },
+    "fr": {
+        "menu.settings.scalebar": "Échelle d'après la barre de l'image…", "param.scalebar_btn": "Échelle d'après la barre de l'image…",
+        "dlg.scalebar_title": "Calculer l'échelle d'après la barre de l'image",
+        "scalebar.hint": "L'aperçu ci-dessous montre le coin inférieur droit de l'image. Glissez avec le bouton gauche le long de la barre d'échelle (cadre blanc ou barre noire) d'un bout à l'autre, puis saisissez la longueur indiquée.",
+        "scalebar.pxlen": "Longueur de la barre (px)", "scalebar.known": "Longueur connue", "scalebar.result": "Échelle",
+        "scalebar.apply": "Appliquer", "scalebar.cancel": "Annuler",
+        "scalebar.need_drag": "Tracez d'abord la barre dans l'aperçu et indiquez sa longueur réelle",
+        "scalebar.done": "Échelle mise à jour : {k} µm = {p} px → {u} µm/px",
+    },
+    "ru": {
+        "menu.settings.scalebar": "Масштаб по масштабной линейке…", "param.scalebar_btn": "Масштаб по масштабной линейке…",
+        "dlg.scalebar_title": "Расчёт масштаба по масштабной линейке на изображении",
+        "scalebar.hint": "Ниже показан увеличенный фрагмент правого нижнего угла изображения. Протяните левой кнопкой мыши вдоль масштабной линейки (белая рамка или чёрная полоса) от одного конца до другого, затем введите указанную на ней длину.",
+        "scalebar.pxlen": "Длина линейки (px)", "scalebar.known": "Известная длина", "scalebar.result": "Масштаб",
+        "scalebar.apply": "Применить", "scalebar.cancel": "Отмена",
+        "scalebar.need_drag": "Сначала протяните вдоль линейки и укажите её реальную длину",
+        "scalebar.done": "Масштаб обновлён: {k} µm = {p} px → {u} µm/px",
+    },
+    "ja": {
+        "menu.settings.scalebar": "画像のスケールバーから倍率を計算…", "param.scalebar_btn": "画像のスケールバーから倍率を計算…",
+        "dlg.scalebar_title": "画像のスケールバーから倍率を計算",
+        "scalebar.hint": "下は現在の画像の右下部分の拡大プレビューです。左ボタンを押したままスケールバー（白枠または黒帯）の一端から他端までドラッグし、書かれている長さを入力/選択してください。",
+        "scalebar.pxlen": "スケールバーの長さ（px）", "scalebar.known": "実際の長さ", "scalebar.result": "倍率",
+        "scalebar.apply": "適用", "scalebar.cancel": "キャンセル",
+        "scalebar.need_drag": "先にプレビュー上でスケールバーをドラッグし、実際の長さを入力してください",
+        "scalebar.done": "スケールバーから倍率を更新：{k} µm = {p} px → {u} µm/px",
+    },
+    "ko": {
+        "menu.settings.scalebar": "이미지 스케일 바로 배율 계산…", "param.scalebar_btn": "이미지 스케일 바로 배율 계산…",
+        "dlg.scalebar_title": "이미지 스케일 바로 배율 계산",
+        "scalebar.hint": "아래는 현재 이미지 오른쪽 아래 부분의 확대 미리보기입니다. 마우스 왼쪽 버튼을 누른 채 스케일 바(흰 상자 또는 검은 막대)의 한쪽 끝에서 다른 쪽 끝까지 드래그한 뒤, 표시된 길이를 입력/선택하세요.",
+        "scalebar.pxlen": "스케일 바 길이(px)", "scalebar.known": "실제 길이", "scalebar.result": "배율",
+        "scalebar.apply": "적용", "scalebar.cancel": "취소",
+        "scalebar.need_drag": "먼저 미리보기에서 스케일 바를 드래그하고 실제 길이를 입력하세요",
+        "scalebar.done": "스케일 바로 배율을 갱신했습니다: {k} µm = {p} px → {u} µm/px",
+    },
+}
+for _lang, _kv in _EXTRA_SCALEBAR.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.18 追加：建议 ROI 候选切换 + 置信度提示；参考点对比度自检
+# ---------------------------------------------------------------------------
+_EXTRA_V118 = {
+    "zh_CN": {
+        "tb.suggest_next": "下一个候选 ROI",
+        "status.suggest_cand": "建议 ROI 候选 {i}/{n}（{m}）：面积 {a} mm²，带宽 {w} µm，置信度 {c}；可拖动顶点修改，或用菜单切换备选候选",
+        "status.suggest_alt": "已切换到备选候选 {i}/{n}（{m}）：面积 {a} mm²，带宽 {w} µm",
+        "status.suggest_noalt": "当前没有其他备选候选",
+        "dlg.suggest_lowconf": "建议 ROI 的置信度较低（两套密度场给出的轮廓不一致，或形态位于过滤边界），请仔细核对；可用菜单「下一个候选 ROI」切换备选，或拖动顶点/手工重画。",
+        "status.suggest_ref_done": "已自动放置参考点：浅染 {l} 处、深染 {d} 处，参考对比度 {c} 灰度；可右键单击逐个撤销或切换模式后重选",
+        "dlg.suggest_ref_lowcontrast": "自动参考点的浅/深对比度较低（{c} 灰度，低于 30），阈值中点可能不稳定，请核对浅染与深染参考点是否正确（尤其是过染或极浅的切片）。",
+    },
+    "zh_TW": {
+        "tb.suggest_next": "下一個候選 ROI",
+        "status.suggest_cand": "建議 ROI 候選 {i}/{n}（{m}）：面積 {a} mm²，頻寬 {w} µm，置信度 {c}；可拖動頂點修改，或用選單切換備選候選",
+        "status.suggest_alt": "已切換到備選候選 {i}/{n}（{m}）：面積 {a} mm²，頻寬 {w} µm",
+        "status.suggest_noalt": "目前沒有其他備選候選",
+        "dlg.suggest_lowconf": "建議 ROI 的置信度較低（兩套密度場給出的輪廓不一致，或形態位於過濾邊界），請仔細核對；可用選單「下一個候選 ROI」切換備選，或拖動頂點/手動重畫。",
+        "status.suggest_ref_done": "已自動放置參考點：淡染 {l} 處、濃染 {d} 處，參考對比度 {c} 灰階；可右鍵單擊逐個復原或切換模式後重選",
+        "dlg.suggest_ref_lowcontrast": "自動參考點的淡/濃對比度較低（{c} 灰階，低於 30），閾值中點可能不穩定，請核對淡染與濃染參考點是否正確（尤其是過染或極淺的切片）。",
+    },
+    "en": {
+        "tb.suggest_next": "Next candidate ROI",
+        "status.suggest_cand": "Suggested ROI candidate {i}/{n} ({m}): {a} mm², width {w} µm, confidence {c}; drag vertices to edit or switch candidates from the menu",
+        "status.suggest_alt": "Switched to candidate {i}/{n} ({m}): {a} mm², width {w} µm",
+        "status.suggest_noalt": "No alternative candidates for the current suggestion",
+        "dlg.suggest_lowconf": "The suggested ROI has low confidence (the two density fields disagree, or the shape is near the filter boundary). Please check it carefully; use “Next candidate ROI” in the menu to switch alternatives, or edit/redraw.",
+        "status.suggest_ref_done": "Auto references placed: {l} light, {d} dark, contrast {c} gray levels; right-click to remove one by one or switch mode to re-pick",
+        "dlg.suggest_ref_lowcontrast": "The light/dark contrast of the auto references is low ({c} gray levels, below 30); the threshold midpoint may be unstable — please check the light and dark references (especially over-stained or very pale sections).",
+    },
+    "fr": {
+        "tb.suggest_next": "ROI candidat suivant",
+        "status.suggest_cand": "ROI candidat {i}/{n} ({m}) : {a} mm², largeur {w} µm, confiance {c} ; déplacez les sommets ou changez de candidat via le menu",
+        "status.suggest_alt": "Candidat {i}/{n} ({m}) sélectionné : {a} mm², largeur {w} µm",
+        "status.suggest_noalt": "Aucun autre candidat disponible",
+        "dlg.suggest_lowconf": "Le ROI suggéré a une faible confiance (les deux champs de densité ne concordent pas ou la forme est proche du seuil de filtrage). Vérifiez-le ; utilisez « ROI candidat suivant » dans le menu ou ajustez/redessinez.",
+        "status.suggest_ref_done": "Références placées : {l} claires, {d} sombres, contraste {c} niveaux de gris ; clic droit pour en retirer une par une ou changez de mode",
+        "dlg.suggest_ref_lowcontrast": "Le contraste clair/sombre des références auto est faible ({c} niveaux de gris, < 30) ; le milieu de seuil peut être instable — vérifiez les références (surtout les coupes surcolorées ou très pâles).",
+    },
+    "ru": {
+        "tb.suggest_next": "Следующий кандидат ROI",
+        "status.suggest_cand": "Кандидат ROI {i}/{n} ({m}): {a} мм², ширина {w} мкм, уверенность {c}; вершины можно перетаскивать, кандидаты переключаются в меню",
+        "status.suggest_alt": "Выбран кандидат {i}/{n} ({m}): {a} мм², ширина {w} мкм",
+        "status.suggest_noalt": "Других кандидатов нет",
+        "dlg.suggest_lowconf": "У предложенного ROI низкая уверенность (два поля плотности не совпадают или форма у границы фильтра). Проверьте его; переключите кандидатов через «Следующий кандидат ROI» в меню или исправьте/перерисуйте.",
+        "status.suggest_ref_done": "Эталоны размещены: светлых {l}, тёмных {d}, контраст {c} градаций; правый клик удаляет по одному или смените режим",
+        "dlg.suggest_ref_lowcontrast": "Контраст светлого/тёмного эталонов низкий ({c} градаций, < 30); середина порога может быть нестабильной — проверьте эталоны (особенно перекрашенные или очень бледные срезы).",
+    },
+    "ja": {
+        "tb.suggest_next": "次の候補 ROI",
+        "status.suggest_cand": "推奨 ROI 候補 {i}/{n}（{m}）：面積 {a} mm²、幅 {w} µm、信頼度 {c}。頂点をドラッグして調整するか、メニューで候補を切り替え",
+        "status.suggest_alt": "候補 {i}/{n}（{m}）に切り替えました：面積 {a} mm²、幅 {w} µm",
+        "status.suggest_noalt": "現在、他の候補はありません",
+        "dlg.suggest_lowconf": "推奨 ROI の信頼度が低いです（2 つの密度場の輪郭が一致しない、または形状がフィルタ境界付近）。メニューの「次の候補 ROI」で切り替えるか、頂点調整・再描画してください。",
+        "status.suggest_ref_done": "基準点を配置しました：淡染 {l} か所、濃染 {d} か所、コントラスト {c} 階調。右クリックで1つずつ削除するか、モードを切り替えて選び直せます",
+        "dlg.suggest_ref_lowcontrast": "自動基準点の淡/濃コントラストが低いです（{c} 階調、30 未満）。閾値の中点が不安定になる可能性があります。淡染・濃染基準点を確認してください（特に染色過多や非常に薄い切片）。",
+    },
+    "ko": {
+        "tb.suggest_next": "다음 후보 ROI",
+        "status.suggest_cand": "제안 ROI 후보 {i}/{n} ({m}): 면적 {a} mm², 폭 {w} µm, 신뢰도 {c}; 꼭짓점을 드래그하거나 메뉴에서 후보를 전환",
+        "status.suggest_alt": "후보 {i}/{n}({m})로 전환: 면적 {a} mm², 폭 {w} µm",
+        "status.suggest_noalt": "현재 다른 후보가 없습니다",
+        "dlg.suggest_lowconf": "제안 ROI의 신뢰도가 낮습니다(두 밀도장의 윤곽이 일치하지 않거나 형태가 필터 경계 부근). 메뉴의 '다음 후보 ROI'로 전환하거나 꼭짓점을 조정/다시 그리세요.",
+        "status.suggest_ref_done": "기준점 배치: 연한 {l}곳, 진한 {d}곳, 대비 {c} 계조. 오른쪽 클릭으로 하나씩 삭제하거나 모드를 바꿔 다시 선택하세요",
+        "dlg.suggest_ref_lowcontrast": "자동 기준점의 연/진 대비가 낮습니다({c} 계조, 30 미만). 임계값 중점이 불안정할 수 있으니 연한/진한 기준점을 확인하세요(특히 과염색 또는 매우 옅은 절편).",
+    },
+}
+for _lang, _kv in _EXTRA_V118.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.19.0 追加：结果页显示 ROI 来源（建议候选 i/n 或手工）
+# ---------------------------------------------------------------------------
+_EXTRA_V119 = {
+    "zh_CN": {"res.roi_src_suggest": "ROI 来源：建议候选 {i}/{n}（{m}，置信度 {c}）",
+              "res.roi_src_manual": "ROI 来源：手工（勾画或修改）"},
+    "zh_TW": {"res.roi_src_suggest": "ROI 來源：建議候選 {i}/{n}（{m}，置信度 {c}）",
+              "res.roi_src_manual": "ROI 來源：手動（描繪或修改）"},
+    "en": {"res.roi_src_suggest": "ROI source: suggested candidate {i}/{n} ({m}, confidence {c})",
+           "res.roi_src_manual": "ROI source: manual (drawn or edited)"},
+    "fr": {"res.roi_src_suggest": "Source du ROI : candidat suggéré {i}/{n} ({m}, confiance {c})",
+           "res.roi_src_manual": "Source du ROI : manuel (tracé ou modifié)"},
+    "ru": {"res.roi_src_suggest": "Источник ROI: предложенный кандидат {i}/{n} ({m}, уверенность {c})",
+           "res.roi_src_manual": "Источник ROI: вручную (нарисован или изменён)"},
+    "ja": {"res.roi_src_suggest": "ROI の由来：推奨候補 {i}/{n}（{m}、信頼度 {c}）",
+           "res.roi_src_manual": "ROI の由来：手動（描画または編集）"},
+    "ko": {"res.roi_src_suggest": "ROI 출처: 제안 후보 {i}/{n} ({m}, 신뢰도 {c})",
+           "res.roi_src_manual": "ROI 출처: 수동(직접 그리거나 수정)"},
+}
+for _lang, _kv in _EXTRA_V119.items():
+    T.setdefault(_lang, {}).update(_kv)
+
+
+# ---------------------------------------------------------------------------
+# v1.20.0 追加：建议 ROI 的候选下拉清单
+# ---------------------------------------------------------------------------
+_EXTRA_V120 = {
+    "zh_CN": {"tb.suggest_pick": "选择候选 ROI ▾",
+              "tb.suggest_pick_none": "（先生成建议 ROI）",
+              "tb.suggest_pick_item": "{mark}{i}/{n}　{m}：宽 {w} µm，面积 {a} mm²"},
+    "zh_TW": {"tb.suggest_pick": "選擇候選 ROI ▾",
+              "tb.suggest_pick_none": "（先產生建議 ROI）",
+              "tb.suggest_pick_item": "{mark}{i}/{n}　{m}：寬 {w} µm，面積 {a} mm²"},
+    "en": {"tb.suggest_pick": "Pick candidate ROI ▾",
+           "tb.suggest_pick_none": "(generate a suggested ROI first)",
+           "tb.suggest_pick_item": "{mark}{i}/{n}  {m}: width {w} µm, area {a} mm²"},
+    "fr": {"tb.suggest_pick": "Choisir le ROI candidat ▾",
+           "tb.suggest_pick_none": "(générez d'abord un ROI suggéré)",
+           "tb.suggest_pick_item": "{mark}{i}/{n}  {m} : largeur {w} µm, aire {a} mm²"},
+    "ru": {"tb.suggest_pick": "Выбрать кандидат ROI ▾",
+           "tb.suggest_pick_none": "(сначала постройте предложенный ROI)",
+           "tb.suggest_pick_item": "{mark}{i}/{n}  {m}: ширина {w} мкм, площадь {a} мм²"},
+    "ja": {"tb.suggest_pick": "候補 ROI を選ぶ ▾",
+           "tb.suggest_pick_none": "（先に推奨 ROI を生成してください）",
+           "tb.suggest_pick_item": "{mark}{i}/{n}　{m}：幅 {w} µm、面積 {a} mm²"},
+    "ko": {"tb.suggest_pick": "후보 ROI 선택 ▾",
+           "tb.suggest_pick_none": "(먼저 제안 ROI를 생성하세요)",
+           "tb.suggest_pick_item": "{mark}{i}/{n}  {m}: 폭 {w} µm, 면적 {a} mm²"},
+}
+for _lang, _kv in _EXTRA_V120.items():
+    T.setdefault(_lang, {}).update(_kv)

@@ -17,7 +17,12 @@ from .config import Params, VERSION, APP_NAME_CN
 def _write_csv(path: str, rows: List[Dict], fieldnames: Optional[List[str]] = None) -> None:
     if not rows:
         return
-    names = fieldnames or list(rows[0].keys())
+    names = list(fieldnames) if fieldnames else []
+    if not names:
+        for r in rows:
+            for k in r.keys():
+                if k not in names:
+                    names.append(k)
     with open(path, "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.DictWriter(fh, fieldnames=names, extrasaction="ignore")
         w.writeheader()

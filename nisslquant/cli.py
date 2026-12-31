@@ -4,6 +4,8 @@
 三种用法：
 1. 工程批处理
    NisslQuant.exe --cli --project batch.nqproj --out results.csv
+   加 --auto：对工程中尚无完整标注（缺 ROI 或参考点）的图像，先全自动生成建议 ROI（固定取候选 1/3，
+   不切换、不再人工确认）与自动参考点再计算；已有标注的图像一律按工程里保存的标注计算。
 2. 单张 job（QuPath 调用）
    NisslQuant.exe --job job.json --out result.json
 3. 本地 HTTP API
@@ -21,6 +23,7 @@ import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from .api import quantify_job
+from .auto import auto_annotate, roi_row_fields
 from .config import Params, VERSION
 from .pipeline import analyze
 from .report import export_html, export_methods_md, export_objects, export_results
@@ -40,6 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--sigma", type=float, default=None, help="分解尺度（px）")
     p.add_argument("--um", type=float, default=None, help="比例尺 µm/px")
     p.add_argument("--report", action="store_true", help="同时输出 HTML 报告")
+    p.add_argument("--auto", action="store_true", help="对缺标注的图像先全自动生成建议 ROI（候选 1/3）与自动参考点再计算")
     p.add_argument("--version", action="store_true", help="输出版本号")
     return p
 
@@ -152,14 +156,29 @@ def run_cli(argv) -> int:
     t0 = time.time()
     for i, e in enumerate(session.entries):
         if len(e.polygon) < 3 or not e.light_pts or not e.dark_pts:
-            _log(f"[跳过] {e.code}：标注不完整", logpath)
-            continue
+            if not args.auto:
+                _log(f"[跳过] {e.code}：标注不完整（可用 --auto 先自动生成 ROI 与参考点）", logpath)
+                continue
+            a = auto_annotate(e.path, params)
+            if a is None:
+                _log(f"[跳过] {e.code}：自动建议失败（ROI 或参考点未能生成）", logpath)
+                continue
+            polygon, lp, dp = a["polygon"], a["light_pts"], a["dark_pts"]
+            roi_info = a["roi_info"]
+            _log(f"[自动] {e.code}：ROI 候选 {roi_info['candidate']}/{roi_info['n_candidates']}"
+                 f"（{roi_info['method']}，置信度 {roi_info['confidence']}，低置信={roi_info['low_confidence']}）"
+                 f"；参考点 浅 {len(lp)} / 深 {len(dp)}", logpath)
+        else:
+            polygon, lp, dp = e.polygon, e.light_pts, e.dark_pts
+            roi_info = e.roi_info or {"source": "manual"}
         try:
-            res = analyze(e.path, e.polygon, e.light_pts, e.dark_pts, params, code=e.code)
+            res = analyze(e.path, polygon, lp, dp, params, code=e.code)
         except Exception as ex:
             _log(f"[失败] {e.code}：{ex}", logpath)
             continue
-        rows.append(res.as_row())
+        row = res.as_row()
+        row.update(roi_row_fields(roi_info))
+        rows.append(row)
         objects[e.code] = [o.as_row() for o in res.objects]
         _log(f"[{i + 1}/{len(session.entries)}] {e.code}  DAF={res.metrics.daf_pct:.2f}%  "
              f"QC={res.qc.grade}", logpath)

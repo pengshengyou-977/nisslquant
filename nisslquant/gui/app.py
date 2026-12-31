@@ -18,6 +18,7 @@ from ..api import result_to_dict
 from ..geojson import export_annotation, import_annotation
 from ..autoroi import suggest_roi as make_suggestion
 from ..autoref import suggest_reference_points
+from ..auto import polygons_equal, polygon_md5, roi_info_from_result, manual_roi_info, roi_row_fields
 from ..segmentation import polygon_mask
 from ..i18n import LANGUAGES, current_language, set_language, tr, ui_family
 from ..imageio import list_images, read_image, save_mask_png, save_overlay, format_caption
@@ -176,6 +177,7 @@ class App(tk.Tk):
 
         em = tk.Menu(m, tearoff=0)
         em.add_command(label=tr("menu.edit.clear"), command=self.clear_annotation, accelerator="Esc")
+        em.add_command(label=tr("menu.edit.clear_all"), command=self.clear_all_annotations)
         em.add_command(label=tr("menu.edit.blind"), command=self.apply_blind)
         m.add_cascade(label=tr("menu.edit"), menu=em)
 
@@ -186,6 +188,8 @@ class App(tk.Tk):
         m.add_cascade(label=tr("menu.view"), menu=vm)
 
         sm = tk.Menu(m, tearoff=0)
+        sm.add_command(label=tr("menu.settings.scalebar"), command=self.scale_from_scalebar)
+        sm.add_separator()
         self.lang_var = tk.StringVar(value=current_language())
         sm.add_command(label=tr("menu.settings.language"), state="disabled")
         sm.add_separator()
@@ -222,6 +226,10 @@ class App(tk.Tk):
         self.btn_suggest = ttk.Menubutton(bar, text=tr("tb.suggest"))
         smenu = tk.Menu(self.btn_suggest, tearoff=0)
         smenu.add_command(label=tr("tb.suggest_run"), command=self.suggest_roi)
+        self.cand_menu = tk.Menu(smenu, tearoff=0)
+        smenu.add_cascade(label=tr("tb.suggest_pick"), menu=self.cand_menu)
+        smenu.configure(postcommand=self._fill_cand_menu)
+        smenu.add_command(label=tr("tb.suggest_next"), command=self.suggest_roi_next)
         smenu.add_command(label=tr("tb.suggest_undo"), command=self.undo_suggest)
         self.btn_suggest["menu"] = smenu
         self.btn_suggest.pack(side="left", padx=3)
@@ -306,6 +314,9 @@ class App(tk.Tk):
             ttk.Label(pf, text=label).grid(row=r, column=0, sticky="w", pady=5)
             ttk.Entry(pf, textvariable=var, width=14).grid(row=r, column=1, sticky="e", pady=5)
             r += 1
+        ttk.Button(pf, text=tr("param.scalebar_btn"), command=self.scale_from_scalebar).grid(
+            row=r, column=0, columnspan=2, sticky="ew", pady=(0, 6))
+        r += 1
 
         ttk.Label(pf, text=tr("param.threshold_note"), wraplength=330,
                   foreground="#666").grid(row=r, column=0, columnspan=2, sticky="w", pady=(0, 4))
@@ -518,6 +529,22 @@ class App(tk.Tk):
         self.set_status(names.get(self.mode_var.get(), ""))
 
     def _annotation_changed(self) -> None:
+        # v1.19.0：用户手工改动轮廓后，“建议候选”的身份作废（记作 manual）；若恰好与某候选一致则认回该候选
+        cands = getattr(self, "_roi_cands", None)
+        if cands:
+            ap = getattr(self, "_roi_applied_poly", None)
+            if ap is None or not polygons_equal(self.view.polygon, ap):
+                k = None
+                for i, c in enumerate(cands):
+                    if polygons_equal(self.view.polygon, c["polygon"]):
+                        k = i
+                        break
+                if k is not None:
+                    self._roi_cand_idx = k
+                    self._roi_applied_poly = [tuple(p) for p in self.view.polygon]
+                else:
+                    self._roi_cands = None
+                    self._roi_applied_poly = None
         n = len(self.view.polygon)
         self.set_status(tr("status.annotation", n=n, l=len(self.view.light_pts),
                            d=len(self.view.dark_pts)))
@@ -613,6 +640,9 @@ class App(tk.Tk):
         self.current_result = None
         self._roi_backup = None
         self._ref_backup = None
+        self._roi_cands = None
+        self._roi_applied_poly = None
+        self._roi_cand_idx = 0
         self._clear_result_text()
         if e.row:
             self._show_row(e.row)
@@ -651,6 +681,7 @@ class App(tk.Tk):
         if self.current_result is None:
             return
         self.session.update_from_result(self.current_result)
+        self._attach_roi_info(self.current_result)
         self._refresh_tree()
 
     def save_project(self, save_as: bool = False) -> None:
@@ -765,9 +796,152 @@ class App(tk.Tk):
 
     def clear_annotation(self) -> None:
         self.view.undo_all()
+        self._roi_cands = None
+        self._roi_applied_poly = None
         self.current_result = None
         self.view.set_overlays()
         self._clear_result_text()
+
+    def clear_all_annotations(self) -> None:
+        """清空当前列表中全部图像的 ROI、参考点与已算结果（需确认，不可撤销）。"""
+        entries = self.session.entries
+        has_any = any(e.polygon or e.light_pts or e.dark_pts or e.done for e in entries)
+        if not entries or not has_any:
+            self.set_status(tr("status.clear_all_none"))
+            return
+        n = len(entries)
+        if not messagebox.askyesno(tr("dlg.clear_all_title"),
+                                   tr("dlg.clear_all_confirm", n=n)):
+            return
+        for e in entries:
+            e.polygon = []
+            e.light_pts = []
+            e.dark_pts = []
+            e.done = False
+            e.row = {}
+        self.current_result = None
+        self._objects_by_code = {}
+        self._roi_backup = None
+        self._ref_backup = None
+        self._roi_cands = None
+        self._roi_applied_poly = None
+        self._roi_cand_idx = 0
+        self.view.polygon = []
+        self.view.light_pts = []
+        self.view.dark_pts = []
+        self.view.closed = False
+        self.view.set_overlays()
+        self._clear_result_text()
+        self._refresh_tree()
+        self._annotation_changed()
+        self.set_status(tr("status.clear_all_done", n=n))
+
+    # ------------------------------------------------------------------
+    # 从图中标尺计算比例尺（半自动：在放大预览上沿标尺拖线 + 填写标注长度）
+    # ------------------------------------------------------------------
+    def scale_from_scalebar(self) -> None:
+        if self.current_image is None:
+            messagebox.showinfo(tr("dlg.tip"), tr("dlg.need_image"))
+            return
+        import cv2
+        from PIL import Image, ImageTk
+        rgb = self.current_image.rgb
+        H, W = rgb.shape[:2]
+        cx0, cy0 = int(W * 0.50), int(H * 0.70)
+        crop = np.ascontiguousarray(rgb[cy0:, cx0:])
+        ch, cw = crop.shape[:2]
+        z = min(760.0 / cw, 300.0 / ch)
+        dw, dh = max(1, int(cw * z)), max(1, int(ch * z))
+        disp = cv2.resize(crop, (dw, dh), interpolation=cv2.INTER_AREA)
+        win = tk.Toplevel(self)
+        win.title(tr("dlg.scalebar_title"))
+        win.transient(self)
+        win.resizable(False, False)
+        ttk.Label(win, text=tr("scalebar.hint"), wraplength=760, padding=(10, 8), justify="left").pack(anchor="w")
+        photo = ImageTk.PhotoImage(Image.fromarray(disp))
+        cv_ = tk.Canvas(win, width=dw, height=dh, cursor="crosshair",
+                        highlightthickness=1, highlightbackground="#888888")
+        cv_.pack(padx=10)
+        cv_.create_image(0, 0, image=photo, anchor="nw")
+        cv_.image = photo
+        state = {"start": None, "line": None}
+        px_var = tk.StringVar(value="")
+        known_var = tk.StringVar(value="100")
+        res_var = tk.StringVar(value="—")
+
+        def upd(*_):
+            try:
+                p = float(px_var.get())
+                k = float(known_var.get())
+                res_var.set(("%.4f µm/px" % (k / p)) if (p > 0 and k > 0) else "—")
+            except Exception:
+                res_var.set("—")
+
+        px_var.trace_add("write", upd)
+        known_var.trace_add("write", upd)
+
+        def on_press(ev):
+            state["start"] = (ev.x, ev.y)
+            if state["line"] is not None:
+                cv_.delete(state["line"])
+            state["line"] = None
+
+        def on_drag(ev):
+            if state["start"] is None:
+                return
+            if state["line"] is not None:
+                cv_.delete(state["line"])
+            state["line"] = cv_.create_line(state["start"][0], state["start"][1], ev.x, ev.y,
+                                            fill="#ff2020", width=2)
+
+        def on_release(ev):
+            if state["start"] is None:
+                return
+            dx = ev.x - state["start"][0]
+            dy = ev.y - state["start"][1]
+            d = (dx * dx + dy * dy) ** 0.5
+            if d >= 4:
+                px_var.set("%.1f" % (d / z))
+            state["start"] = None
+            state["line"] = None
+
+        cv_.bind("<ButtonPress-1>", on_press)
+        cv_.bind("<B1-Motion>", on_drag)
+        cv_.bind("<ButtonRelease-1>", on_release)
+
+        frm = ttk.Frame(win, padding=(10, 8))
+        frm.pack(fill="x")
+        ttk.Label(frm, text=tr("scalebar.pxlen")).grid(row=0, column=0, sticky="w")
+        ttk.Entry(frm, textvariable=px_var, width=10).grid(row=0, column=1, sticky="w", padx=(6, 14))
+        ttk.Label(frm, text=tr("scalebar.known")).grid(row=0, column=2, sticky="w")
+        ttk.Combobox(frm, textvariable=known_var, width=7,
+                     values=("10", "20", "50", "100", "200", "500", "1000")).grid(
+            row=0, column=3, sticky="w", padx=(6, 4))
+        ttk.Label(frm, text="µm").grid(row=0, column=4, sticky="w")
+        ttk.Label(frm, text=tr("scalebar.result")).grid(row=1, column=0, sticky="w", pady=(8, 0))
+        ttk.Label(frm, textvariable=res_var, foreground="#1F4E79").grid(
+            row=1, column=1, columnspan=4, sticky="w", pady=(8, 0))
+
+        def apply_scale():
+            try:
+                p = float(px_var.get())
+                k = float(known_var.get())
+            except Exception:
+                p = k = 0.0
+            if p <= 0 or k <= 0:
+                messagebox.showwarning(tr("dlg.scalebar_title"), tr("scalebar.need_drag"), parent=win)
+                return
+            val = k / p
+            self.var_scale.set("%.4f" % val)
+            self.apply_params()
+            self.set_status(tr("scalebar.done", k=("%g" % k), p=("%.1f" % p), u=("%.4f" % val)))
+            win.destroy()
+
+        btns = ttk.Frame(win, padding=(10, 4, 10, 10))
+        btns.pack(fill="x")
+        ttk.Button(btns, text=tr("scalebar.apply"), command=apply_scale).pack(side="right", padx=4)
+        ttk.Button(btns, text=tr("scalebar.cancel"), command=win.destroy).pack(side="right")
+        win.grab_set()
 
     # ------------------------------------------------------------------
     # 建议 ROI（自动轮廓，可编辑）
@@ -781,7 +955,28 @@ class App(tk.Tk):
         if r is None:
             messagebox.showwarning(tr("dlg.suggest_title"), tr("dlg.suggest_fail"))
             return
-        self.view.polygon = [tuple(p) for p in r["polygon"]]
+        cands = list(r.get("candidates") or [])
+        if not cands:
+            cands = [dict(r, selected=True)]
+        self._roi_cands = cands
+        self._roi_result = r
+        self._roi_confidence = r.get("confidence")
+        self._apply_roi_candidate(0, first=True)
+        if not r["plausible"]:
+            messagebox.showwarning(tr("dlg.suggest_title"), tr("dlg.suggest_check"))
+        elif r.get("low_confidence"):
+            messagebox.showwarning(tr("dlg.suggest_title"), tr("dlg.suggest_lowconf"))
+
+    def _apply_roi_candidate(self, idx: int, first: bool = False) -> None:
+        """把第 idx 个候选（0 起）设为当前 ROI 多边形（v1.18 候选切换）。"""
+        cands = getattr(self, "_roi_cands", None) or []
+        if not cands:
+            return
+        idx = int(idx) % len(cands)
+        c = cands[idx]
+        self._roi_cand_idx = idx
+        self.view.polygon = [tuple(p) for p in c["polygon"]]
+        self._roi_applied_poly = [tuple(p) for p in c["polygon"]]
         self.view.closed = True
         self.view.mask_dark = None
         self.view.mask_focal = None
@@ -790,9 +985,39 @@ class App(tk.Tk):
         self.current_result = None
         self._clear_result_text()
         self._annotation_changed()
-        self.set_status(tr("status.suggest_done", a=f"{r['area_mm2']:.3f}", w=f"{r['width_px']:.0f}"))
-        if not r["plausible"]:
-            messagebox.showwarning(tr("dlg.suggest_title"), tr("dlg.suggest_check"))
+        if first:
+            conf = getattr(self, "_roi_confidence", None)
+            self.set_status(tr("status.suggest_cand", i=idx + 1, n=len(cands), m=c["method"],
+                               a=f"{c['area_mm2']:.3f}", w=f"{c['width_um']:.1f}",
+                               c="—" if conf is None else f"{conf:.2f}"))
+        else:
+            self.set_status(tr("status.suggest_alt", i=idx + 1, n=len(cands), m=c["method"],
+                               a=f"{c['area_mm2']:.3f}", w=f"{c['width_um']:.1f}"))
+
+    def _fill_cand_menu(self) -> None:
+        """「建议 ROI ▾ → 选择候选 ROI」下拉清单（v1.20）：列出各候选的阈值名、宽度与面积，可直接点选。"""
+        m = getattr(self, "cand_menu", None)
+        if m is None:
+            return
+        m.delete(0, "end")
+        cands = getattr(self, "_roi_cands", None) or []
+        if not cands:
+            m.add_command(label=tr("tb.suggest_pick_none"), state="disabled")
+            return
+        idx = int(getattr(self, "_roi_cand_idx", 0))
+        for i, c in enumerate(cands):
+            label = tr("tb.suggest_pick_item", mark=("● " if i == idx else "○ "), i=i + 1,
+                       n=len(cands), m=c["method"], w=f"{c['width_um']:.1f}", a=f"{c['area_mm2']:.3f}")
+            m.add_command(label=label, command=lambda k=i: self._apply_roi_candidate(k))
+
+    def suggest_roi_next(self) -> None:
+        """切换到下一个备选候选 ROI（top-3 候选循环）。"""
+        cands = getattr(self, "_roi_cands", None) or []
+        if len(cands) < 2:
+            self.set_status(tr("status.suggest_noalt"))
+            return
+        idx = (getattr(self, "_roi_cand_idx", 0) + 1) % len(cands)
+        self._apply_roi_candidate(idx)
 
     def undo_suggest(self) -> None:
         backup = getattr(self, "_roi_backup", None)
@@ -806,6 +1031,8 @@ class App(tk.Tk):
         self._clear_result_text()
         self._annotation_changed()
         self._roi_backup = None
+        self._roi_cands = None
+        self._roi_applied_poly = None
         self.set_status(tr("status.suggest_undone"))
 
     # ------------------------------------------------------------------
@@ -842,7 +1069,11 @@ class App(tk.Tk):
         self.mode_var.set("dark" if (which == "dark" or not self.view.light_pts) else "light")
         self._mode_changed()
         self.set_status(tr("status.suggest_ref_done", l=len(self.view.light_pts),
-                           d=len(self.view.dark_pts)))
+                           d=len(self.view.dark_pts),
+                           c="—" if r.get("contrast") is None else f"{r['contrast']:.0f}"))
+        if r.get("low_contrast"):
+            messagebox.showwarning(tr("dlg.suggest_ref_title"),
+                                   tr("dlg.suggest_ref_lowcontrast", c=f"{r['contrast']:.0f}"))
 
     def undo_suggest_reference(self) -> None:
         backup = getattr(self, "_ref_backup", None)
@@ -955,6 +1186,7 @@ class App(tk.Tk):
             if p.save_annotations:
                 ad = os.path.join(out, "annotations")
                 os.makedirs(ad, exist_ok=True)
+                ent = self.session.find(res.path)
                 payload = {
                     "code": res.code, "image": res.path,
                     "polygon": [list(map(float, q)) for q in res.polygon],
@@ -962,6 +1194,7 @@ class App(tk.Tk):
                     "dark_pts": [list(map(float, q)) for q in res.dark_pts],
                     "params": res.params.to_dict(),
                     "result": result_to_dict(res),
+                    "roi_info": ent.roi_info if ent is not None else {},
                 }
                 with open(os.path.join(ad, res.code + ".json"), "w", encoding="utf-8") as fh:
                     json.dump(payload, fh, ensure_ascii=False, indent=2)
@@ -1033,6 +1266,29 @@ class App(tk.Tk):
         messagebox.showerror(tr("dlg.compute_failed"),
                              f"{ex}\n\n{err.splitlines()[-3] if err else ''}")
 
+    def _current_roi_info(self) -> dict:
+        """当前 ROI 的来源记录：建议候选 i/n（含阈值名/置信度）或 manual。"""
+        cands = getattr(self, "_roi_cands", None) or []
+        if not cands:
+            return manual_roi_info() if self.view.polygon else {}
+        idx = int(getattr(self, "_roi_cand_idx", 0))
+        if 0 <= idx < len(cands) and polygons_equal(self.view.polygon, cands[idx]["polygon"]):
+            r = getattr(self, "_roi_result", None) or {}
+            return roi_info_from_result(r, idx, source="suggest", params=self.session.params)
+        return manual_roi_info() if self.view.polygon else {}
+
+    def _attach_roi_info(self, res: AnalysisResult) -> None:
+        e = self.session.find(res.path)
+        if e is None:
+            return
+        info = self._current_roi_info()
+        old = e.roi_info or {}
+        if (info.get("source") == "manual" and old.get("candidate")
+                and old.get("polygon_md5") == polygon_md5(self.view.polygon)):
+            info = old            # 重新打开工程后未改动轮廓：沿用已有的候选来源记录
+        e.roi_info = info
+        e.row.update(roi_row_fields(info))
+
     def _on_result(self, res: AnalysisResult, after_save: bool) -> None:
         self._busy = False
         self.progress.stop()
@@ -1042,6 +1298,7 @@ class App(tk.Tk):
         self._show_result(res)
         self._objects_by_code[res.code] = [o.as_row() for o in res.objects]
         self.session.update_from_result(res)
+        self._attach_roi_info(res)
         self._refresh_tree()
         self.set_status(tr("status.done", code=res.code, t=res.elapsed_s))
         self._update_guide()
@@ -1086,6 +1343,13 @@ class App(tk.Tk):
             f'{tr("res.sensitivity")}: {m.daf_tau_low:.2f} / {m.daf_tau_mid:.2f} / {m.daf_tau_high:.2f} %',
             f'{tr("res.grade")}: {self._grade(res.qc.grade)} ({res.qc.score})',
         ]
+        info = self._current_roi_info()
+        if info and info.get("candidate"):
+            conf = info.get("confidence")
+            lines.insert(4, tr("res.roi_src_suggest", i=info["candidate"], n=info["n_candidates"],
+                               m=info.get("method", ""), c=("—" if conf is None else f"{conf:.2f}")))
+        else:
+            lines.insert(4, tr("res.roi_src_manual"))
         if m.artifact_pct > 0 and not self.var_show_reject.get():
             lines.append(tr("res.reject_note"))
         lines.append("")

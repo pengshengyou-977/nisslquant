@@ -46,7 +46,7 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
    参考对比度、双峰系数、置信区间宽度等指标输出四级质控分级。
    注意：阈值位置 f **调小更宽松（深染更多），调大更严格（深染更少）**。
 
-## 近期更新（v1.5.0 → v1.12.0）
+## 近期更新（v1.5.0 → v1.20.0）
 
 完整记录见 [CHANGELOG.md](CHANGELOG.md)。主要新增：
 
@@ -60,6 +60,14 @@ NisslQuant 用"同片双参考光密度标定 + 两参考中点阈值 + 多尺�
 - **v1.10.2** 结果页长文本自动换行，提示文字不再被截断（计算不变）
 - **v1.11.0** 工具栏新增「自动参考点 ▾」：在闭合 ROI 内自动建议浅染/深染参考点各至多 3 处（可按浅+深、仅深染、仅浅染生成并撤销）
 - **v1.12.0** 自动深染点改为“局部深染斑块核心法”（15×15 参考块须完全落在深染区内）；建议 ROI 面积占比 <13% 时弹窗警示（49 张验证中 Dice<0.6 的 10 张全部被标出）
+- **v1.13.0** 编辑 → 清空所有标注（全部图像）：一键清空列表中全部图像的 ROI、参考点与已算结果（带确认）
+- **v1.14.0** 从图中标尺识别比例尺：放大右下角预览，沿标尺拖线并填写标注长度即可自动算出比例尺
+- **v1.15.0** 建议 ROI 改为尺度自适应多阈值候选 + 物理厚度先验（平均宽度≈58 µm 选带）：40× 人工 25 张 Dice 中位 0.816→0.935，20× 49 张 0.871→0.883；自动深染参考点按“刻意取最深”口径允许 R≤2 的极深像素（本地更新，未推送）
+- **v1.16.0** 建议 ROI 过染兜底：Otsu 深染像素占全图 >1/3 时改用暗度 1−R/255 的密度图（阈值名以 D- 开头），修复 2-A80（0.436→0.848）；40× 人工 25 张 25/25 ≥0.8，20× 49 张 49/49 ≥0.8（本地更新，未推送）
+- **v1.17.0** 自动参考点调整：浅染目标 60→50 百分位；深染点改为全局最深核心 + 80 px 间距（不再分带）；排除图像边缘参考块。40× 人工 25 张阈值中点差 +5.6→0.0 灰度（平均绝对差 4.8，最大 13.2）（本地更新，未推送）
+- **v1.18.0** 建议 ROI 双密度场候选 + top-3 备选候选（「下一个候选 ROI」循环切换）+ 置信度/低置信提示；自动参考点新增参考对比度诊断（<30 灰度提示）；选中 Dice 与 v1.17 一致，25 张中 8 张、20× 49 张中 8 张有备选更优
+- **v1.19.0** 候选来源可追溯：选中候选序号/阈值名/置信度写入结果页、results.csv（roi_source 等 5 列）与工程 roi_info，手工修改记 manual；命令行 --auto 与 job auto 全自动路径固定候选 1/3（不切换、低置信仅标记）
+- **v1.20.0** 「建议 ROI ▾」新增候选下拉清单「选择候选 ROI ▾」：列出 3 个候选的阈值名、宽度与面积（● 为当前），可直接点选
 
 详细图文操作见 [docs/使用说明.md](docs/使用说明.md)（用户指南，含 15 张界面截图）。
 
@@ -100,7 +108,7 @@ cd nisslquant
 pip install -r requirements.txt
 ```
 
-不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.12.0_win64.zip)（约 80 MB，解压即用，免安装；内含 exe、使用说明 PDF 与配图）。
+不装 Python 也可以：直接下载 [Windows 版压缩包](https://github.com/pengshengyou-977/nisslquant/raw/main/dist/NisslQuant_v1.20.0_win64.zip)（约 80 MB，解压即用，免安装；内含 exe、使用说明 PDF 与配图）。
 
 ## 快速开始
 
@@ -159,7 +167,8 @@ python main.py --cli --project batch.nqproj --out results.csv --report
 | 固定中点阈值、仅改变剔除规则（4 组） | 49 张 | DAF 中位 10.1% → 17.4% |
 | 与人工整体估计的比较 | 15 张 × 3 名评分者 | ICC(2,1)=0.84；中点+3×3 开运算 MAE 3.4 个百分点（r=0.87）；两参考中点 5.8（r=0.82） |
 | 与 QuPath 同阈值重算（两套实现） | 49 张 | Pearson r=0.99998，MAE 0.046 个百分点 |
-| 建议 ROI 轮廓 | 49 张 | Dice 中位 0.878，10 张 <0.6 |
+| 建议 ROI 轮廓（v1.16） | 49 张 20× / 25 张 40× | Dice 中位 0.897（全部 ≥0.8）/ 0.935（全部 ≥0.8） |
+| 自动参考点（v1.17） | 40× 人工 25 张 | 阈值中点差 0.0 灰度（平均绝对差 4.8，最大 13.2） |
 | 单张处理时间 | 49 张 | 约 1 s |
 
 **重要**：这些数字说明本工具并没有"消除"阈值依赖——它把阈值依赖量化并披露出来。
@@ -181,7 +190,8 @@ nisslquant/          核心算法包
   metrics.py         指标与 bootstrap
   quality.py         质控规则
   pipeline.py        单张分析流水线
-  autoroi.py         建议 ROI（Otsu + 密度带）
+  autoroi.py         建议 ROI（尺度自适应多阈值密度带 + 厚度先验）
+  autoref.py         自动参考点建议（浅染 / 深染斑块核心）
   api.py             Python 接口 quantify() / quantify_job()
   cli.py             命令行批处理、job JSON、本地 HTTP 服务
   geojson.py         QuPath GeoJSON 导入/导出
@@ -234,7 +244,7 @@ so that it can be checked against two histological landmarks; the tool also repo
 sensitivity range (0.4/0.5/0.6), a 95% confidence interval and a four-level quality grade for every image.
 
 Install with `pip install -r requirements.txt`, run `python main.py` for the GUI, or download the standalone
-Windows package `dist/NisslQuant_v1.12.0_win64.zip`. A synthetic demo is provided under `examples/`.
+Windows package `dist/NisslQuant_v1.20.0_win64.zip`. A synthetic demo is provided under `examples/`.
 A detailed Chinese user guide (with screenshots) is in `docs/使用说明.md`; a full changelog is in `CHANGELOG.md`.
 
 Licensed under MIT. The repository contains no animal data.
